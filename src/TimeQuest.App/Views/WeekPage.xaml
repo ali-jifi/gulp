@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TimeQuest.App.Views.WeekPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TimeQuest.App.Controls"
+    xmlns:vm="using:TimeQuest.App.ViewModels">
+    <Grid ColumnSpacing="16" RowSpacing="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="300" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="This week" Style="{StaticResource TqPageTitle}" Margin="0" />
+            <Border Width="18" Height="18" CornerRadius="9" BorderThickness="1" VerticalAlignment="Center"
+                    BorderBrush="{StaticResource TqMutedTextBrush}" Background="Transparent"
+                    ToolTipService.ToolTip="Click an empty slot to add a block. Drag to move, drag the bottom edge to resize.">
+                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TqMutedTextBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="6">
+            <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Title="Couldn't save" Message="{x:Bind Vm.Error, Mode=OneWay}" />
+            <InfoBar IsOpen="{x:Bind Vm.OverlapWarning, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Warning" Title="Overlap" Message="{x:Bind Vm.OverlapWarning, Mode=OneWay}" IsClosable="False" />
+            <InfoBar IsOpen="{x:Bind Vm.ScreenTimeWarning, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Warning" Title="Screen time" Message="{x:Bind Vm.ScreenTimeWarning, Mode=OneWay}" IsClosable="False" />
+            <InfoBar IsOpen="{x:Bind Vm.HasNoBlocks, Mode=OneWay}" Severity="Informational" Title="Your week is empty" IsClosable="False"
+                     Message="Pick a template to fill it in seconds, or click the calendar to add your own blocks.">
+                <InfoBar.ActionButton>
+                    <Button Content="Browse templates" Click="Templates_Click" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+        </StackPanel>
+
+        <Border Grid.Row="2" Background="{StaticResource TqSurfaceBrush}" CornerRadius="8" Padding="4">
+            <Grid>
+                <c:WeekGrid x:Name="Calendar" />
+                <ProgressRing IsActive="{x:Bind Vm.IsBusy, Mode=OneWay}" Width="40" Height="40" />
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" Grid.RowSpan="2" Grid.Column="1">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Today's quests" Style="{StaticResource TqSectionTitle}" Margin="0" />
+                <TextBlock Text="No quests today." Style="{StaticResource TqMuted}" x:Name="NoQuestsText" />
+                <ItemsControl ItemsSource="{x:Bind Vm.Today}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:QuestItem">
+                            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" Margin="0,0,0,8"
+                                    Background="{StaticResource TqSurfaceBrush}" Tag="{x:Bind}" Click="Quest_Click" Opacity="{x:Bind Opacity}"
+                                    BorderBrush="{StaticResource TqHighlightBrush}" BorderThickness="{x:Bind IsNext, Converter={StaticResource NextBorder}}">
+                                <Grid ColumnSpacing="10" Padding="0,0,10,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="6" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Rectangle Fill="{x:Bind Brush}" RadiusX="3" RadiusY="3" />
+                                    <StackPanel Grid.Column="1" Padding="0,8">
+                                        <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Style="{StaticResource TqMuted}" FontSize="12">
+                                            <Run Text="{x:Bind TimeText}" /> <Run Text="{x:Bind Category}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{x:Bind StatusText}" Foreground="{StaticResource TqHighlightBrush}" FontSize="12"
+                                                   Visibility="{x:Bind StatusText, Converter={StaticResource NullToVisibility}}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="Categories" Style="{StaticResource TqSectionTitle}" />
+                <ItemsControl x:Name="Legend">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LegendItem">
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2">
+                                <Rectangle Width="14" Height="14" RadiusX="3" RadiusY="3" Fill="{x:Bind Brush}" />
+                                <TextBlock Text="{x:Bind Text}" FontSize="13" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                    <FontIcon Glyph="&#xE72E;" FontSize="12" />
+                    <TextBlock Text="Assigned by your coach (locked)" FontSize="13" Style="{StaticResource TqMuted}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

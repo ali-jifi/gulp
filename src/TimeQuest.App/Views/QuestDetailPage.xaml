@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TimeQuest.App.Views.QuestDetailPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer>
+        <StackPanel MaxWidth="720" HorizontalAlignment="Left" Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Border Width="8" CornerRadius="4" Background="{x:Bind Vm.CategoryBrush, Mode=OneWay}" />
+                <StackPanel>
+                    <TextBlock Text="{x:Bind Vm.Title, Mode=OneWay}" Style="{StaticResource TqPageTitle}" Margin="0" />
+                    <TextBlock Style="{StaticResource TqMuted}">
+                        <Run Text="{x:Bind Vm.Category, Mode=OneWay}" /> <Run Text="·" /> <Run Text="{x:Bind Vm.WhenText, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Text="{x:Bind Vm.StatusText, Mode=OneWay}" Foreground="{StaticResource TqHighlightBrush}" />
+                </StackPanel>
+            </StackPanel>
+
+            <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Message="{x:Bind Vm.Error, Mode=OneWay}" />
+            <InfoBar IsOpen="{x:Bind Vm.ResultText, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Success" Message="{x:Bind Vm.ResultText, Mode=OneWay}" />
+
+            <Border Style="{StaticResource TqCard}" Visibility="{x:Bind Vm.CoachNote, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
+                <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE72E;" FontSize="14" Foreground="{StaticResource TqHighlightBrush}" />
+                        <TextBlock Text="Coach note" FontWeight="SemiBold" Foreground="{StaticResource TqHighlightBrush}" />
+                    </StackPanel>
+                    <TextBlock Text="{x:Bind Vm.CoachNote, Mode=OneWay}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource TqCard}" Visibility="{x:Bind Vm.Notes, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Notes" FontWeight="SemiBold" />
+                    <TextBlock Text="{x:Bind Vm.Notes, Mode=OneWay}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource TqCard}">
+                <Grid ColumnSpacing="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Bind Vm.XpPreviewText, Mode=OneWay}" FontSize="36" FontWeight="Bold" Foreground="{StaticResource TqAccentBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="{x:Bind Vm.XpBreakdownText, Mode=OneWay}" Style="{StaticResource TqMuted}" />
+                        <TextBlock Text="{x:Bind Vm.WindowText, Mode=OneWay}" TextWrapping="Wrap" />
+                        <TextBlock Text="{x:Bind Vm.BreaksText, Mode=OneWay}" Style="{StaticResource TqMuted}" FontSize="12"
+                                   Visibility="{x:Bind Vm.BreaksText, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind Vm.IsScheduled, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                <Button Content="Start" Command="{x:Bind Vm.StartCommand}" MinWidth="100" />
+                <Button Content="Complete" Command="{x:Bind Vm.CompleteCommand}" Style="{StaticResource AccentButtonStyle}" MinWidth="120" />
+                <Button Content="Skip..." MinWidth="100">
+                    <Button.Flyout>
+                        <Flyout>
+                            <StackPanel Spacing="8" Width="240">
+                                <TextBlock Text="Why are you skipping?" FontWeight="SemiBold" />
+                                <ComboBox ItemsSource="{x:Bind Vm.SkipReasons}" SelectedItem="{x:Bind Vm.SelectedSkipReason, Mode=TwoWay, Converter={StaticResource Identity}}" HorizontalAlignment="Stretch" />
+                                <TextBlock Text="Skipped quests give 0 XP and count against the day's streak threshold." Style="{StaticResource TqMuted}" FontSize="12" />
+                                <Button Content="Skip quest" Command="{x:Bind Vm.SkipCommand}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+            <ProgressBar IsIndeterminate="True" Visibility="{x:Bind Vm.IsBusy, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

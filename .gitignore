@@ -1,1 +1,12 @@
 /.claude
+
+# .NET
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+AppPackages/
+
+# Local secrets
+**/appsettings.local.json

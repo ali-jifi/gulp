@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TimeQuest.App.Views.ShellPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TimeQuest.App.Controls"
+    xmlns:s="using:TimeQuest.App.Services"
+    Background="{StaticResource TqBackgroundBrush}">
+    <NavigationView x:Name="Nav" PaneDisplayMode="LeftCompact" IsSettingsVisible="False" IsBackButtonVisible="Auto"
+                    IsBackEnabled="{x:Bind ContentFrame.CanGoBack, Mode=OneWay}"
+                    SelectionChanged="Nav_SelectionChanged" BackRequested="Nav_BackRequested">
+        <NavigationView.MenuItems>
+            <NavigationViewItem Content="Week" Tag="Week" x:Name="WeekItem">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE787;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem Content="Team" Tag="Team" x:Name="TeamItem">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE716;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem Content="Templates" Tag="Templates" x:Name="TemplatesItem">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE8A1;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem Content="Profile" Tag="Profile" x:Name="ProfileItem">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE77B;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+        </NavigationView.MenuItems>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Header: avatar, level/XP bar, streak, missed reminders -->
+            <Grid Padding="20,10" Background="#141414" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" MaxWidth="360" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <c:AvatarView Size="44" AvatarId="{x:Bind State.Profile.AvatarBase, Mode=OneWay}" Level="{x:Bind State.Level, Mode=OneWay}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind State.Profile.DisplayName, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TqTextBrush}" />
+                    <TextBlock Text="{x:Bind State.LevelText, Mode=OneWay}" Foreground="{StaticResource TqHighlightBrush}" FontSize="12" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4">
+                    <ProgressBar Value="{x:Bind State.LevelProgressPercent, Mode=OneWay}" Maximum="100" Height="8" CornerRadius="4"
+                                 Foreground="{StaticResource TqAccentBrush}" Background="{StaticResource TqSurfaceHighBrush}" />
+                    <TextBlock Text="{x:Bind State.XpText, Mode=OneWay}" FontSize="12" Style="{StaticResource TqMuted}" />
+                </StackPanel>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" ToolTipService.ToolTip="Daily streak (days at 70%+ completion)">
+                    <FontIcon Glyph="&#xE945;" Foreground="{StaticResource TqAccentBrush}" FontSize="18" />
+                    <TextBlock Text="{x:Bind State.StreakText, Mode=OneWay}" Foreground="{StaticResource TqTextBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+                <Border Grid.Column="5" Background="#3A2A10" CornerRadius="4" Padding="8,4" VerticalAlignment="Center"
+                        Visibility="{x:Bind State.IsOffline, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Offline - read only" Foreground="#F0C060" FontSize="12" />
+                </Border>
+                <Button Grid.Column="6" x:Name="MissedButton" VerticalAlignment="Center" ToolTipService.ToolTip="Missed reminders">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xEA8F;" FontSize="16" />
+                        <TextBlock x:Name="MissedCount" Text="0" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <StackPanel Width="360" Spacing="8">
+                                <TextBlock Text="Missed reminders" Style="{StaticResource TqSectionTitle}" Margin="0" />
+                                <TextBlock x:Name="NoMissedText" Text="Nothing missed in the last 12 hours." Style="{StaticResource TqMuted}" />
+                                <ItemsControl x:Name="MissedList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="s:PlannedReminder">
+                                            <Grid Padding="0,6" ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{x:Bind Reminder.Title}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{x:Bind Reminder.Body}" Style="{StaticResource TqMuted}" FontSize="12" />
+                                                    <TextBlock Text="{x:Bind WhenText}" Style="{StaticResource TqMuted}" FontSize="11" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                    <Button Content="Open" Tag="{x:Bind}" Click="MissedOpen_Click" />
+                                                    <Button Content="Dismiss" Tag="{x:Bind}" Click="MissedDismiss_Click" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
+
+            <StackPanel Grid.Row="1" Padding="20,8,20,0" Spacing="6">
+                <InfoBar x:Name="ReminderBar" IsOpen="False" Severity="Informational" Background="#2A1A26">
+                    <InfoBar.ActionButton>
+                        <Button x:Name="ReminderPrimary" Click="ReminderPrimary_Click" Style="{StaticResource AccentButtonStyle}" />
+                    </InfoBar.ActionButton>
+                    <InfoBar.Content>
+                        <Button Content="Snooze 10 min" Click="ReminderSnooze_Click" Margin="0,0,0,12" />
+                    </InfoBar.Content>
+                </InfoBar>
+                <InfoBar x:Name="MessageBar" IsOpen="False" />
+            </StackPanel>
+
+            <Frame Grid.Row="2" x:Name="ContentFrame" Padding="20,12,20,20" />
+        </Grid>
+    </NavigationView>
+</Page>
