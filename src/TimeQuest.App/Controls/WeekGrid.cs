@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using TimeQuest.App.Converters;
+using TimeQuest.App.Themes;
 using TimeQuest.Core.Models;
 using TimeQuest.Core.Rules;
 using Windows.UI;
@@ -23,13 +24,16 @@ public sealed record BlockSlot(int Weekday, int StartMinute);
 public sealed class WeekGrid : Grid
 {
     public const int Snap = 15;
-    private const double GutterWidth = 56;
-    private const double HeaderHeight = 40;
+    private const double GutterWidth = 48;
+    private const double HeaderHeight = 28;
     private const double ResizeZone = 8;
     private const double DragThreshold = 4;
+    /// <summary>Narrower windows scroll horizontally instead of truncating titles to a few letters.</summary>
+    public const double MinColumnWidth = 96;
 
+    private readonly TranslateTransform _headerShift = new();
     private readonly Canvas _header = new() { Height = HeaderHeight };
-    private readonly Canvas _canvas = new() { Background = new SolidColorBrush(Colors.Transparent) };
+    private readonly Canvas _canvas = new();
     private readonly ScrollViewer _scroll;
     private readonly Dictionary<Guid, CursorBorder> _blockViews = [];
     private IReadOnlyList<ScheduleBlock> _blocks = [];
@@ -38,6 +42,7 @@ public sealed class WeekGrid : Grid
     private DateTimeOffset _nowLocal = DateTimeOffset.Now;
 
     private Drag? _drag;
+    private Guid? _selectedId;
 
     public double HourHeight { get; set; } = 44;
     public bool IsReadOnly { get; set; }
@@ -57,11 +62,25 @@ public sealed class WeekGrid : Grid
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(HeaderHeight) });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Children.Add(_header);
-        _scroll = new ScrollViewer { Content = _canvas, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled };
+        _scroll = new ScrollViewer
+        {
+            Content = _canvas,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollMode = ScrollMode.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+        };
+        // The day header lives outside the scroller: keep it aligned with the horizontally scrolled canvas.
+        _header.RenderTransform = _headerShift;
+        _scroll.ViewChanged += (_, _) => _headerShift.X = -_scroll.HorizontalOffset;
         SetRow(_scroll, 1);
         Children.Add(_scroll);
 
-        SizeChanged += (_, _) => Render();
+        ActualThemeChanged += (_, _) => Render();
+        SizeChanged += (_, e) =>
+        {
+            Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+            Render();
+        };
         _canvas.PointerPressed += Canvas_PointerPressed;
         _canvas.PointerMoved += Canvas_PointerMoved;
         _canvas.PointerReleased += Canvas_PointerReleased;
@@ -80,7 +99,7 @@ public sealed class WeekGrid : Grid
         Render();
     }
 
-    private double ColumnWidth => Math.Max(60, (ActualWidth - GutterWidth - 16) / 7);
+    private double ColumnWidth => Math.Max(MinColumnWidth, (ActualWidth - GutterWidth - 16) / 7);
     private double MinuteHeight => HourHeight / 60;
 
     private void Render()
@@ -92,12 +111,19 @@ public sealed class WeekGrid : Grid
         _canvas.Height = totalH;
         _canvas.Children.Clear();
         _header.Children.Clear();
+        _header.Background = Theme("LunaHeaderRowBrush");
+        _canvas.Background = Theme("LunaPanelBrush");
         _blockViews.Clear();
 
-        var line = new SolidColorBrush(Color.FromArgb(255, 0x2A, 0x2A, 0x2A));
-        var muted = new SolidColorBrush(Color.FromArgb(255, 0xA8, 0xA3, 0x9C));
-        var cream = new SolidColorBrush(Color.FromArgb(255, 0xF1, 0xEE, 0xE9));
+        var line = Theme("LunaGridLineBrush");
+        var halfLine = Theme("LunaGridLineLightBrush");
+        var muted = Theme("LunaMutedTextBrush");
+        var headerLine = Theme("LunaHeaderRowSeparatorBrush");
+        var onAccent = Theme("LunaOnAccentTextBrush");
         var today = DateOnly.FromDateTime(_nowLocal.DateTime);
+
+        var gutter = new Rectangle { Width = GutterWidth, Height = totalH, Fill = Theme("LunaPanelAltBrush"), IsHitTestVisible = false };
+        _canvas.Children.Add(gutter);
 
         for (var d = 0; d < 7; d++)
         {
@@ -107,18 +133,28 @@ public sealed class WeekGrid : Grid
             var label = new TextBlock
             {
                 Text = $"{date:ddd} {date.Day}",
-                Foreground = isToday ? new SolidColorBrush(Color.FromArgb(255, 0xF2, 0xC6, 0xF0)) : cream,
-                FontWeight = isToday ? FontWeights.Bold : FontWeights.Normal,
+                Foreground = onAccent,
+                FontWeight = FontWeights.Bold,
+                FontSize = 11,
                 Width = colW,
                 TextAlignment = TextAlignment.Center,
             };
             Canvas.SetLeft(label, x);
-            Canvas.SetTop(label, 10);
+            Canvas.SetTop(label, (HeaderHeight - 16) / 2);
             _header.Children.Add(label);
+            var headerSep = new Rectangle { Width = 1, Height = HeaderHeight - 8, Fill = headerLine };
+            Canvas.SetLeft(headerSep, x);
+            Canvas.SetTop(headerSep, 4);
+            _header.Children.Add(headerSep);
 
             if (isToday)
             {
-                var tint = new Rectangle { Width = colW, Height = totalH, Fill = new SolidColorBrush(Color.FromArgb(18, 0xF2, 0xC6, 0xF0)), IsHitTestVisible = false };
+                // XP "hot tab": orange strip under today's header, light blue column.
+                var hot = new Rectangle { Width = colW, Height = 3, Fill = Theme("LunaHotBrush") };
+                Canvas.SetLeft(hot, x);
+                Canvas.SetTop(hot, HeaderHeight - 3);
+                _header.Children.Add(hot);
+                var tint = new Rectangle { Width = colW, Height = totalH, Fill = Theme("LunaTodayTintBrush"), IsHitTestVisible = false };
                 Canvas.SetLeft(tint, x);
                 _canvas.Children.Add(tint);
             }
@@ -130,8 +166,11 @@ public sealed class WeekGrid : Grid
         for (var h = 0; h < 24; h++)
         {
             var y = h * HourHeight;
-            var hl = new Rectangle { Width = colW * 7, Height = 1, Fill = line, IsHitTestVisible = false };
-            Canvas.SetLeft(hl, GutterWidth);
+            var half = new Rectangle { Width = colW * 7, Height = 1, Fill = halfLine, IsHitTestVisible = false };
+            Canvas.SetLeft(half, GutterWidth);
+            Canvas.SetTop(half, y + HourHeight / 2);
+            _canvas.Children.Add(half);
+            var hl = new Rectangle { Width = GutterWidth + colW * 7, Height = 1, Fill = line, IsHitTestVisible = false };
             Canvas.SetTop(hl, y);
             _canvas.Children.Add(hl);
             var t = new TextBlock { Text = $"{h:00}:00", Foreground = muted, FontSize = 11, IsHitTestVisible = false };
@@ -146,7 +185,7 @@ public sealed class WeekGrid : Grid
         if (todayIndex is >= 0 and < 7)
         {
             var minutes = _nowLocal.Hour * 60 + _nowLocal.Minute;
-            var now = new Rectangle { Width = colW, Height = 2, Fill = new SolidColorBrush(Color.FromArgb(255, 0xF2, 0xC6, 0xF0)), IsHitTestVisible = false };
+            var now = new Rectangle { Width = colW, Height = 2, Fill = Theme("LunaNowLineBrush"), IsHitTestVisible = false };
             Canvas.SetLeft(now, GutterWidth + todayIndex * colW);
             Canvas.SetTop(now, minutes * MinuteHeight);
             _canvas.Children.Add(now);
@@ -156,30 +195,55 @@ public sealed class WeekGrid : Grid
     private CursorBorder CreateBlockView(ScheduleBlock b)
     {
         var locked = b.IsAssigned;
-        var title = new TextBlock { Text = b.Title, FontWeight = FontWeights.SemiBold, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = new SolidColorBrush(Colors.White) };
+        // Tall blocks wrap long titles onto a second line instead of cutting them to a few letters.
+        var title = new TextBlock
+        {
+            Text = b.Title, FontWeight = FontWeights.SemiBold, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis,
+            TextWrapping = b.DurationMin >= 60 ? TextWrapping.Wrap : TextWrapping.NoWrap, MaxLines = b.DurationMin >= 60 ? 2 : 1,
+            Foreground = new SolidColorBrush(Colors.White),
+        };
         var time = new TextBlock
         {
             Text = $"{b.StartTime:HH\\:mm}-{b.StartTime.AddMinutes(b.DurationMin):HH\\:mm}",
             FontSize = 11,
             Foreground = new SolidColorBrush(Color.FromArgb(220, 255, 255, 255)),
         };
-        var top = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+        var top = new Grid { ColumnSpacing = 4, ColumnDefinitions = { new() { Width = GridLength.Auto }, new() { Width = new GridLength(1, GridUnitType.Star) } } };
         if (locked) top.Children.Add(new FontIcon { Glyph = "", FontSize = 11, Foreground = new SolidColorBrush(Colors.White) });
+        SetColumn(title, 1);
         top.Children.Add(title);
         var content = new StackPanel { Children = { top } };
         if (b.DurationMin >= 30) content.Children.Add(time);
 
+        var color = CategoryColors.Color(b.Category);
         var view = new CursorBorder
         {
-            Background = CategoryColors.Brush(b.Category),
-            BorderBrush = _warned.Contains(b.Id) ? new SolidColorBrush(Color.FromArgb(255, 0xF0, 0xC0, 0x60)) : new SolidColorBrush(Color.FromArgb(60, 0, 0, 0)),
+            Background = new LinearGradientBrush(new GradientStopCollection
+            {
+                new() { Color = Blend(color, Colors.White, 0.22), Offset = 0 },
+                new() { Color = color, Offset = 0.35 },
+                new() { Color = Blend(color, Colors.Black, 0.12), Offset = 1 },
+            }, 90),
+            BorderBrush = _warned.Contains(b.Id) ? Theme("LunaHotBrush") : new SolidColorBrush(Blend(color, Colors.Black, 0.35)),
             BorderThickness = new Thickness(_warned.Contains(b.Id) ? 2 : 1),
-            CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(6, 2, 6, 2),
+            CornerRadius = new CornerRadius(3),
+            Padding = new Thickness(5, 2, 4, 2),
             Children = { content },
             Tag = b,
-            Opacity = locked ? 0.85 : 1,
+            Opacity = locked ? 0.9 : 1,
         };
+        if (b.Id == _selectedId)
+        {
+            // Classic dotted focus rectangle on the last block the user picked.
+            view.Children.Add(new Rectangle
+            {
+                Stroke = Theme("LunaFocusRectBrush"),
+                StrokeThickness = 1,
+                StrokeDashArray = [1, 1],
+                Margin = new Thickness(-4, 0, -4, 0),
+                IsHitTestVisible = false,
+            });
+        }
         ToolTipService.SetToolTip(view, $"{b.Title} ({b.Category}, {b.DurationMin} min){(locked ? "\nAssigned by your coach" : "")}");
         Place(view, b);
         _blockViews[b.Id] = view;
@@ -209,6 +273,7 @@ public sealed class WeekGrid : Grid
         {
             var local = e.GetCurrentPoint(view).Position;
             var resize = local.Y >= view.ActualHeight - ResizeZone;
+            _selectedId = block.Id;
             _drag = new Drag(block, view, resize, local.Y, pt.Position, e.Pointer.PointerId);
             _canvas.CapturePointer(e.Pointer);
             e.Handled = true;
@@ -248,7 +313,7 @@ public sealed class WeekGrid : Grid
         _drag.Preview = preview;
         Place(_drag.View, preview);
         var overlaps = ScheduleValidator.OverlapsWith(preview, _blocks).Count > 0;
-        _drag.View.BorderBrush = new SolidColorBrush(overlaps ? Color.FromArgb(255, 0xF0, 0xC0, 0x60) : Color.FromArgb(255, 0xF1, 0xEE, 0xE9));
+        _drag.View.BorderBrush = Theme(overlaps ? "LunaHotBrush" : "LunaButtonBorderBrush");
         _drag.View.BorderThickness = new Thickness(2);
         e.Handled = true;
     }
@@ -275,6 +340,11 @@ public sealed class WeekGrid : Grid
         _drag = null;
         Render();
     }
+
+    private static Brush Theme(string key) => LunaTheme.Brush(key);
+
+    private static Color Blend(Color a, Color b, double t) => Color.FromArgb(255,
+        (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
 
     private static int SnapMinutes(double minutes, bool floor) =>
         (floor ? (int)Math.Floor(minutes / Snap) : (int)Math.Round(minutes / Snap)) * Snap;

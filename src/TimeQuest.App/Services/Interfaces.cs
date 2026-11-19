@@ -80,6 +80,32 @@ public interface ITemplateService
     Task<AssignTemplateResponse> AssignAsync(Guid templateId, Guid? userId, bool replaceExisting);
 }
 
+/// <summary>AI schedules: questionnaire, proposals and the weekly review (all need the network).</summary>
+public interface IAiScheduleService
+{
+    /// <summary>Saves the questionnaire and generates an initial proposal (can take about a minute).</summary>
+    Task<GenerateScheduleResponse> GenerateAsync(OnboardingAnswers answers);
+    /// <summary>Suggests changes after the reviewed week (default: the last completed week).</summary>
+    Task<ProposeAdaptationResponse> ProposeAdaptationAsync(DateOnly? weekStart);
+    /// <summary>Accepts or rejects a pending proposal; on accept the block cache is replaced with the returned blocks.</summary>
+    Task<RespondProposalResponse> RespondAsync(Guid proposalId, bool accept, IReadOnlyList<int>? acceptedChangeIndexes);
+    Task<WeeklyReview> GetWeeklyReviewAsync(DateOnly? weekStart);
+    /// <summary>The last submitted questionnaire (server row, else this device's copy).</summary>
+    Task<OnboardingAnswers?> GetSavedAnswersAsync();
+    Task<ProposalInfo?> GetProposalAsync(Guid proposalId);
+}
+
+/// <summary>Owner-only tracking tables written through PostgREST: quest_feedback, sleep_logs, weekly_checkins.</summary>
+public interface ITrackingService
+{
+    Task<QuestFeedback?> GetFeedbackAsync(Guid questId);
+    Task<QuestFeedback> SaveFeedbackAsync(QuestFeedback feedback);
+    Task<SleepLog?> GetSleepLogAsync(DateOnly localDate);
+    Task<SleepLog> SaveSleepLogAsync(SleepLog log);
+    Task<WeeklyCheckin?> GetCheckinAsync(DateOnly weekStart);
+    Task<WeeklyCheckin> SaveCheckinAsync(WeeklyCheckin checkin);
+}
+
 public interface IAnalytics
 {
     void Identify(Guid userId, UserRole role);

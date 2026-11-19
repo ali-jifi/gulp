@@ -99,3 +99,15 @@ verify_jwt = true
 
 [functions.my-stats]
 verify_jwt = true
+
+[functions.generate-schedule]
+verify_jwt = true
+
+[functions.weekly-review]
+verify_jwt = true
+
+[functions.propose-adaptation]
+verify_jwt = true
+
+[functions.respond-proposal]
+verify_jwt = true

@@ -14,24 +14,23 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Spacing="16">
-                <Border Style="{StaticResource TqCard}">
+                <Border Style="{StaticResource LunaCardStyle}">
                     <StackPanel Spacing="12">
                         <StackPanel Orientation="Horizontal" Spacing="20">
                             <c:AvatarView Size="128" AvatarId="{x:Bind Vm.AvatarBase, Mode=OneWay}" Level="{x:Bind Vm.State.Level, Mode=OneWay}" />
                             <StackPanel VerticalAlignment="Center" Spacing="4">
-                                <TextBlock Text="{x:Bind Vm.State.Profile.DisplayName, Mode=OneWay}" Style="{StaticResource TqPageTitle}" Margin="0" />
-                                <TextBlock Text="{x:Bind Vm.State.LevelText, Mode=OneWay}" Foreground="{StaticResource TqHighlightBrush}" FontSize="18" />
+                                <TextBlock Text="{x:Bind Vm.State.Profile.DisplayName, Mode=OneWay}" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
+                                <TextBlock Text="{x:Bind Vm.State.LevelText, Mode=OneWay}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="18" />
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xE945;" Foreground="{StaticResource TqAccentBrush}" FontSize="16" />
+                                    <FontIcon Glyph="&#xE945;" Foreground="{ThemeResource LunaStreakBrush}" FontSize="16" />
                                     <TextBlock Text="{x:Bind Vm.State.StreakText, Mode=OneWay}" />
-                                    <TextBlock Text="streak" Style="{StaticResource TqMuted}" />
+                                    <TextBlock Text="streak" Style="{StaticResource LunaMutedTextStyle}" />
                                 </StackPanel>
                             </StackPanel>
                         </StackPanel>
-                        <ProgressBar Value="{x:Bind Vm.State.LevelProgressPercent, Mode=OneWay}" Maximum="100" Height="10" CornerRadius="5"
-                                     Foreground="{StaticResource TqAccentBrush}" Background="{StaticResource TqSurfaceHighBrush}" />
-                        <TextBlock Text="{x:Bind Vm.LevelSummary, Mode=OneWay}" Style="{StaticResource TqMuted}" />
-                        <TextBlock Text="Cosmetics" Style="{StaticResource TqSectionTitle}" />
+                        <ProgressBar Value="{x:Bind Vm.State.LevelProgressPercent, Mode=OneWay}" Maximum="100" MinHeight="16" />
+                        <TextBlock Text="{x:Bind Vm.LevelSummary, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" />
+                        <TextBlock Text="Cosmetics" Style="{StaticResource LunaSectionTitleTextStyle}" />
                         <ItemsControl ItemsSource="{x:Bind Vm.Cosmetics}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:CosmeticItem">
@@ -42,9 +41,9 @@
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource TqCard}">
+                <Border Style="{StaticResource LunaCardStyle}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="XP history" Style="{StaticResource TqSectionTitle}" Margin="0" />
+                        <TextBlock Text="XP history" Style="{StaticResource LunaSectionTitleTextStyle}" Margin="0" />
                         <ItemsControl ItemsSource="{x:Bind Vm.History}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:XpHistoryItem">
@@ -54,9 +53,9 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Bind When}" Style="{StaticResource TqMuted}" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Text="{x:Bind When}" Style="{StaticResource LunaMutedTextStyle}" FontSize="12" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Text="{x:Bind What}" />
-                                        <TextBlock Grid.Column="2" Text="{x:Bind Amount}" Foreground="{StaticResource TqAccentBrush}" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind Amount}" Foreground="{ThemeResource LunaXpBrush}" FontWeight="Bold" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -65,9 +64,9 @@
                 </Border>
             </StackPanel>
 
-            <Border Grid.Column="1" Style="{StaticResource TqCard}" VerticalAlignment="Top">
+            <StackPanel Grid.Column="1" Spacing="16" VerticalAlignment="Top">
+            <c:GroupBox Header="Settings">
                 <StackPanel Spacing="12">
-                    <TextBlock Text="Settings" Style="{StaticResource TqSectionTitle}" Margin="0" />
                     <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Message="{x:Bind Vm.Error, Mode=OneWay}" />
                     <InfoBar IsOpen="{x:Bind Vm.Message, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Success" Message="{x:Bind Vm.Message, Mode=OneWay}" />
                     <TextBox Header="Display name" Text="{x:Bind Vm.DisplayName, Mode=TwoWay}" MaxLength="40" />
@@ -85,19 +84,37 @@
                     <Slider Header="{x:Bind local:ViewFormat.LeadHeader(Vm.ReminderLeadMin), Mode=OneWay}" Minimum="0" Maximum="60" StepFrequency="5" Value="{x:Bind Vm.ReminderLeadMin, Mode=TwoWay}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock VerticalAlignment="Center">
-                            <Run Text="Time zone:" /> <Run Text="{x:Bind Vm.TimeZone, Mode=OneWay}" Foreground="{StaticResource TqHighlightBrush}" />
+                            <Run Text="Time zone:" /> <Run Text="{x:Bind Vm.TimeZone, Mode=OneWay}" Foreground="{ThemeResource LunaBlueTextBrush}" />
                         </TextBlock>
                         <Button Content="Use this PC's time zone" Command="{x:Bind Vm.UseLocalTimeZoneCommand}" />
                     </StackPanel>
                     <Button Content="Save" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind Vm.SaveCommand}" />
-
-                    <TextBlock Text="This device" Style="{StaticResource TqSectionTitle}" />
+                </StackPanel>
+            </c:GroupBox>
+            <c:GroupBox Header="AI schedule">
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{StaticResource LunaMutedTextStyle}"
+                               Text="Changed goals, time or sleep? Update the questionnaire and get a new suggested week. Nothing changes until you accept it." />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Retake questionnaire / regenerate schedule" Click="Retake_Click" IsEnabled="{x:Bind local:ViewFormat.Not(Vm.State.IsOffline), Mode=OneWay}" />
+                    </StackPanel>
+                    <TextBlock Text="Needs a connection." Style="{StaticResource LunaCaptionTextStyle}"
+                               Visibility="{x:Bind Vm.State.IsOffline, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </c:GroupBox>
+            <c:GroupBox Header="This device">
+                <StackPanel Spacing="12">
+                    <RadioButtons Header="Appearance" MaxColumns="2" SelectedIndex="{x:Bind Vm.AppearanceIndex, Mode=TwoWay}">
+                        <x:String>Light</x:String>
+                        <x:String>Dark</x:String>
+                    </RadioButtons>
                     <ToggleSwitch Header="Windows notifications (quest and break reminders)" IsOn="{x:Bind Vm.NotificationsEnabled, Mode=TwoWay}" />
                     <ToggleSwitch Header="Keep running in the tray when closed" IsOn="{x:Bind Vm.CloseToTray, Mode=TwoWay}" />
                     <ToggleSwitch Header="Launch at Windows sign-in" IsOn="{x:Bind Vm.LaunchAtStartup, Mode=TwoWay}" />
                     <Button Content="Sign out" Click="SignOut_Click" />
                 </StackPanel>
-            </Border>
+            </c:GroupBox>
+            </StackPanel>
         </Grid>
     </ScrollViewer>
 </Page>

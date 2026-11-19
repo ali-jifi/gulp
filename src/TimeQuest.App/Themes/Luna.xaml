@@ -1,0 +1,1579 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TimeQuest "Luna" theme: an imitation of the Windows XP blue visual style (Light) plus a "Royale Noir"-style Dark variant,
+    drawn only with XAML shapes and gradients. Merged in App.xaml after XamlControlsResources.
+
+    THEMING RULES
+      * Every color/brush key below exists in BOTH ThemeDictionaries ("Light" and "Dark"). Reference brushes with
+        {ThemeResource LunaXxxBrush} (never StaticResource, never hard-coded colors) so pages switch live.
+      * Styles/fonts are theme-independent: reference them with {StaticResource LunaXxxStyle}.
+      * The switch is Themes/LunaTheme.cs: LunaTheme.Apply(dark) sets RequestedTheme on the window root (persisted in
+        LocalSettings.DarkMode, toggled on the Profile page). Code-drawn visuals read colors with LunaTheme.Brush/Color(key)
+        and redraw on ActualThemeChanged (see WeekGrid, AvatarView). ContentDialogs need RequestedTheme = page.ActualTheme.
+
+    KEYS FOR NEW SCREENS
+      Fonts       LunaFontFamily (Tahoma, body 12px), LunaTitleFontFamily (Trebuchet MS, window/dialog titles)
+      Surfaces    LunaWindowBrush (page body: beige / charcoal), LunaPanelBrush (white / dark panel), LunaPanelAltBrush,
+                  LunaPanelBorderBrush (#7F9DB9 / slate), LunaGridLineBrush, LunaGridLineLightBrush, LunaGroupBorderBrush,
+                  LunaToolbarBrush, LunaTooltipBrush, LunaTodayTintBrush, LunaSelectionLightBrush
+      Text        LunaTextBrush, LunaMutedTextBrush, LunaDisabledTextBrush, LunaHeadingBrush (titles), LunaBlueTextBrush
+                  (accent/status text), LunaGroupHeaderBrush, LunaLinkBrush/LunaLinkHoverBrush, LunaXpBrush (XP amounts),
+                  LunaDangerBrush (destructive), LunaOnAccentTextBrush (text on blue/green/category fills), LunaTitleTextBrush
+      Accents     LunaSelectionBrush, LunaHotBrush/LunaHotDarkBrush (orange hover), LunaXpGreenBrush (fills), LunaStreakBrush,
+                  LunaNowLineBrush, LunaOfflineBrush/BorderBrush/TextBrush, LunaIconBlue/Gold/Green/RedBrush (glyph icons)
+      Gradients   LunaTitleBarBrush / LunaTitleBarInactiveBrush, LunaWindowFrameBrush, LunaTaskPaneBrush, LunaTaskPanelHeaderBrush,
+                  LunaTaskPanelSpecialHeaderBrush, LunaHeaderRowBrush (+ LunaHeaderRowBorderBrush, LunaHeaderRowSeparatorBrush),
+                  LunaStartButtonBrush, LunaProgressFillBrush, LunaBackArrowBrush
+      Colors      LunaAvatarAccentColor, LunaAvatarFrameColor, LunaAvatarEmblemColor (Color values for code)
+      Text styles LunaPageTitleTextStyle, LunaSectionTitleTextStyle, LunaBodyTextStyle, LunaMutedTextStyle,
+                  LunaCaptionTextStyle, LunaHeaderRowTextStyle (bold, for LunaHeaderRowBrush strips)
+      Containers  LunaCardStyle (Border: panel + 1px border), LunaHeaderRowStyle (Border: blue header strip),
+                  LunaBalloonStyle (Border: balloon note), c:GroupBox (implicit; set Background to what is behind it),
+                  c:TaskPanel (implicit = link-colored header) / LunaTaskPanelSpecialStyle (white-on-dark-blue header)
+      Buttons     implicit Button = LunaButtonStyle (3D button, orange hover ring)
+                  AccentButtonStyle = LunaDefaultButtonStyle (default button with blue inner ring)
+                  LunaStartButtonStyle (green "Start" call to action: white bold italic text)
+                  LunaToolbarButtonStyle (flat; raised on hover), LunaTaskLinkStyle (task-pane link)
+                  LunaCaptionButtonStyle / LunaCaptionCloseButtonStyle (title-bar buttons)
+      Implicit    ToolTip, InfoBar (balloon tip), ProgressBar (green segmented XP bar), FlyoutPresenter,
+                  ContentDialog (XP window chrome), TextBox/ComboBox/CheckBox/RadioButton/ListView via lightweight resources
+                  at the end of each theme dictionary.
+    Category colors (week grid, legends) live in Converters/CategoryColors (code; Light and Dark sets).
+    Legacy Tq* brush/style keys are aliases kept so older markup still resolves; prefer the Luna* keys.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TimeQuest.App.Controls">
+
+    <!-- ===================== Theme brushes: every color key exists in both Light (Luna) and Dark (Royale Noir-style) ===================== -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <!-- Palette -->
+
+            <SolidColorBrush x:Key="LunaWindowBrush" Color="#ECE9D8" />
+            <SolidColorBrush x:Key="LunaPanelBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="LunaPanelAltBrush" Color="#F7F6F0" />
+            <SolidColorBrush x:Key="LunaPanelBorderBrush" Color="#7F9DB9" />
+            <SolidColorBrush x:Key="LunaGridLineBrush" Color="#D4D0C8" />
+            <SolidColorBrush x:Key="LunaGridLineLightBrush" Color="#EEECE4" />
+            <SolidColorBrush x:Key="LunaGroupBorderBrush" Color="#D0D0BF" />
+            <SolidColorBrush x:Key="LunaWindowFrameBrush" Color="#0A49D6" />
+            <SolidColorBrush x:Key="LunaWindowFrameInactiveBrush" Color="#7A96DF" />
+            <SolidColorBrush x:Key="LunaTooltipBrush" Color="#FFFFE1" />
+            <SolidColorBrush x:Key="LunaTextBrush" Color="#000000" />
+            <SolidColorBrush x:Key="LunaMutedTextBrush" Color="#595959" />
+            <SolidColorBrush x:Key="LunaDisabledTextBrush" Color="#ACA899" />
+            <SolidColorBrush x:Key="LunaHeadingBrush" Color="#003399" />
+            <SolidColorBrush x:Key="LunaBlueTextBrush" Color="#215DC6" />
+            <SolidColorBrush x:Key="LunaGroupHeaderBrush" Color="#0046D5" />
+            <SolidColorBrush x:Key="LunaLinkBrush" Color="#1B4FB0" />
+            <SolidColorBrush x:Key="LunaLinkHoverBrush" Color="#2D6BE0" />
+            <SolidColorBrush x:Key="LunaSelectionBrush" Color="#316AC5" />
+            <SolidColorBrush x:Key="LunaSelectionLightBrush" Color="#CFDDF5" />
+            <SolidColorBrush x:Key="LunaHotBrush" Color="#F8B330" />
+            <SolidColorBrush x:Key="LunaHotDarkBrush" Color="#E5A01A" />
+            <SolidColorBrush x:Key="LunaXpBrush" Color="#2E7D32" />
+            <SolidColorBrush x:Key="LunaXpGreenBrush" Color="#3CB83C" />
+            <SolidColorBrush x:Key="LunaStreakBrush" Color="#E46A0C" />
+            <SolidColorBrush x:Key="LunaDangerBrush" Color="#C42B1C" />
+            <SolidColorBrush x:Key="LunaNowLineBrush" Color="#E0432F" />
+            <SolidColorBrush x:Key="LunaTodayTintBrush" Color="#EAF1FC" />
+            <SolidColorBrush x:Key="LunaOfflineBrush" Color="#FFF4CC" />
+            <SolidColorBrush x:Key="LunaOfflineBorderBrush" Color="#E5A01A" />
+            <SolidColorBrush x:Key="LunaOfflineTextBrush" Color="#6B4A00" />
+
+            <LinearGradientBrush x:Key="LunaTitleBarBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#3E8CF6" Offset="0" />
+                <GradientStop Color="#0A5DEB" Offset="0.1" />
+                <GradientStop Color="#0058EE" Offset="0.45" />
+                <GradientStop Color="#0662EE" Offset="0.8" />
+                <GradientStop Color="#0049D2" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaTitleBarInactiveBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#A9C0EF" Offset="0" />
+                <GradientStop Color="#8AA7E6" Offset="0.12" />
+                <GradientStop Color="#7A96DF" Offset="0.6" />
+                <GradientStop Color="#7090DC" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaTaskPaneBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#7BA2E7" Offset="0" />
+                <GradientStop Color="#6375D6" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaTaskPanelHeaderBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#FFFFFF" Offset="0" />
+                <GradientStop Color="#C6D3F7" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaTaskPanelSpecialHeaderBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#0C3BB0" Offset="0" />
+                <GradientStop Color="#2B66D8" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="LunaTaskPanelBodyBrush" Color="#D6DFF7" />
+            <SolidColorBrush x:Key="LunaTaskPanelSpecialBodyBrush" Color="#EFF3FF" />
+            <LinearGradientBrush x:Key="LunaHeaderRowBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#6A9BEF" Offset="0" />
+                <GradientStop Color="#3B74DD" Offset="0.5" />
+                <GradientStop Color="#2A5FCC" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaToolbarBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FCFCF9" Offset="0" />
+                <GradientStop Color="#E9E6D6" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaButtonBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FFFFFF" Offset="0" />
+                <GradientStop Color="#F5F4EF" Offset="0.55" />
+                <GradientStop Color="#ECEBE6" Offset="0.85" />
+                <GradientStop Color="#D6D0C5" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaButtonPressedBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#CDCAC3" Offset="0" />
+                <GradientStop Color="#E3E3DB" Offset="0.3" />
+                <GradientStop Color="#F2F1EC" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="LunaButtonDisabledBrush" Color="#F5F4EA" />
+            <SolidColorBrush x:Key="LunaButtonBorderBrush" Color="#003C74" />
+            <SolidColorBrush x:Key="LunaButtonDisabledBorderBrush" Color="#C9C7BA" />
+            <LinearGradientBrush x:Key="LunaButtonHotRingBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FFF0CF" Offset="0" />
+                <GradientStop Color="#F8B330" Offset="0.35" />
+                <GradientStop Color="#E5A01A" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaButtonDefaultRingBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#CEE7FF" Offset="0" />
+                <GradientStop Color="#98B8EA" Offset="0.4" />
+                <GradientStop Color="#6982EE" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaStartButtonBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#7ACB7A" Offset="0" />
+                <GradientStop Color="#3E973E" Offset="0.16" />
+                <GradientStop Color="#2F832F" Offset="0.55" />
+                <GradientStop Color="#2A7A2A" Offset="0.85" />
+                <GradientStop Color="#1F611F" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaStartButtonHoverBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#8FD68F" Offset="0" />
+                <GradientStop Color="#45A245" Offset="0.16" />
+                <GradientStop Color="#358C35" Offset="0.55" />
+                <GradientStop Color="#2E802E" Offset="0.85" />
+                <GradientStop Color="#226822" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaStartButtonPressedBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#1E5E1E" Offset="0" />
+                <GradientStop Color="#276F27" Offset="0.3" />
+                <GradientStop Color="#2C792C" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="LunaStartButtonBorderBrush" Color="#1D561D" />
+            <LinearGradientBrush x:Key="LunaCaptionButtonBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#8DB9FF" Offset="0" />
+                <GradientStop Color="#3D84F7" Offset="0.45" />
+                <GradientStop Color="#2669E8" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaCaptionButtonHoverBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#B3D1FF" Offset="0" />
+                <GradientStop Color="#5C9CFF" Offset="0.45" />
+                <GradientStop Color="#3C80F5" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaCaptionButtonPressedBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#1B4FC4" Offset="0" />
+                <GradientStop Color="#2A63DB" Offset="0.5" />
+                <GradientStop Color="#4A86EE" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaCaptionCloseBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#F0A08A" Offset="0" />
+                <GradientStop Color="#E0432F" Offset="0.45" />
+                <GradientStop Color="#C4321E" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaCaptionCloseHoverBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#F8BBA8" Offset="0" />
+                <GradientStop Color="#EE5E44" Offset="0.45" />
+                <GradientStop Color="#D63E28" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaCaptionClosePressedBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#A8260F" Offset="0" />
+                <GradientStop Color="#C23A22" Offset="0.5" />
+                <GradientStop Color="#DE5A40" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaProgressFillBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#B8EFB5" Offset="0" />
+                <GradientStop Color="#4FD44C" Offset="0.3" />
+                <GradientStop Color="#2DBE2D" Offset="0.65" />
+                <GradientStop Color="#23A623" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaBackArrowBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#8BD88B" Offset="0" />
+                <GradientStop Color="#3AAA3A" Offset="0.5" />
+                <GradientStop Color="#238A23" Offset="1" />
+            </LinearGradientBrush>
+
+
+
+            <!-- Chrome details, icons, avatar -->
+            <SolidColorBrush x:Key="LunaTitleTextBrush" Color="White" />
+            <SolidColorBrush x:Key="LunaTitleShadowBrush" Color="#0A246A" />
+            <SolidColorBrush x:Key="LunaOnAccentTextBrush" Color="White" />
+            <SolidColorBrush x:Key="LunaHeaderRowBorderBrush" Color="#1E4FB8" />
+            <SolidColorBrush x:Key="LunaHeaderRowSeparatorBrush" Color="#5AFFFFFF" />
+            <SolidColorBrush x:Key="LunaBalloonBorderBrush" Color="Black" />
+            <SolidColorBrush x:Key="LunaTooltipBorderBrush" Color="Black" />
+            <SolidColorBrush x:Key="LunaTooltipTextBrush" Color="Black" />
+            <SolidColorBrush x:Key="LunaTaskPanelBorderBrush" Color="White" />
+            <SolidColorBrush x:Key="LunaTaskPanelChevronFillBrush" Color="#B3FFFFFF" />
+            <SolidColorBrush x:Key="LunaTaskPanelChevronHoverBrush" Color="White" />
+            <SolidColorBrush x:Key="LunaToolbarHoverBorderBrush" Color="#CECEC3" />
+            <SolidColorBrush x:Key="LunaToolbarPressedBrush" Color="#E3E2DA" />
+            <SolidColorBrush x:Key="LunaToolbarPressedBorderBrush" Color="#9D9D92" />
+            <SolidColorBrush x:Key="LunaProgressTrackBrush" Color="White" />
+            <SolidColorBrush x:Key="LunaProgressBorderBrush" Color="#686868" />
+            <SolidColorBrush x:Key="LunaProgressErrorBrush" Color="#D9534F" />
+            <SolidColorBrush x:Key="LunaProgressPausedBrush" Color="#E5A01A" />
+            <SolidColorBrush x:Key="LunaSwatchBorderBrush" Color="#40000000" />
+            <SolidColorBrush x:Key="LunaFocusRectBrush" Color="White" />
+            <SolidColorBrush x:Key="LunaBackArrowBorderBrush" Color="#1D6E1D" />
+            <SolidColorBrush x:Key="LunaIconBlueBrush" Color="#2A62C9" />
+            <SolidColorBrush x:Key="LunaIconGoldBrush" Color="#B27A00" />
+            <SolidColorBrush x:Key="LunaIconGreenBrush" Color="#2E7D32" />
+            <SolidColorBrush x:Key="LunaIconRedBrush" Color="#C2410C" />
+            <SolidColorBrush x:Key="LunaDialogSmokeBrush" Color="#33000000" />
+            <Color x:Key="LunaAvatarAccentColor">#316AC5</Color>
+            <Color x:Key="LunaAvatarFrameColor">#F8B330</Color>
+            <Color x:Key="LunaAvatarEmblemColor">#FFFFFF</Color>
+
+            <!-- Legacy aliases (pre-Luna markup); prefer Luna* keys -->
+            <SolidColorBrush x:Key="TqAccentBrush" Color="#215DC6" />
+            <SolidColorBrush x:Key="TqBackgroundBrush" Color="#ECE9D8" />
+            <SolidColorBrush x:Key="TqSurfaceBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TqSurfaceHighBrush" Color="#F1EFE2" />
+            <SolidColorBrush x:Key="TqTextBrush" Color="#000000" />
+            <SolidColorBrush x:Key="TqMutedTextBrush" Color="#595959" />
+            <SolidColorBrush x:Key="TqHighlightBrush" Color="#215DC6" />
+
+            <!-- Fluent lightweight overrides (light) -->
+            <Color x:Key="SystemAccentColor">#316AC5</Color>
+            <Color x:Key="SystemAccentColorLight1">#4A80D6</Color>
+            <Color x:Key="SystemAccentColorLight2">#6E9BE0</Color>
+            <Color x:Key="SystemAccentColorLight3">#9AB9EC</Color>
+            <Color x:Key="SystemAccentColorDark1">#2858AD</Color>
+            <Color x:Key="SystemAccentColorDark2">#1F4890</Color>
+            <Color x:Key="SystemAccentColorDark3">#173872</Color>
+
+            <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#ECE9D8" />
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#000000" />
+            <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#444444" />
+
+            <!-- Text boxes, number boxes, password boxes -->
+            <SolidColorBrush x:Key="TextControlBackground" Color="White" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="White" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="White" />
+            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#F5F4EA" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#7F9DB9" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#7F9DB9" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#316AC5" />
+            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#C9C7BA" />
+            <SolidColorBrush x:Key="TextControlElevationBorderBrush" Color="#7F9DB9" />
+            <SolidColorBrush x:Key="TextControlElevationBorderFocusedBrush" Color="#316AC5" />
+            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+            <SolidColorBrush x:Key="TextControlForeground" Color="Black" />
+            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="Black" />
+            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="Black" />
+            <SolidColorBrush x:Key="TextControlHeaderForeground" Color="Black" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#6D6D6D" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#6D6D6D" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#8A8A8A" />
+
+            <!-- Combo boxes -->
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="White" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="White" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#F3F6FD" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="White" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="White" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#F5F4EA" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#7F9DB9" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#316AC5" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#316AC5" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="#C9C7BA" />
+            <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#4D6185" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="White" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="Black" />
+
+            <!-- Time picker -->
+            <SolidColorBrush x:Key="TimePickerButtonBackground" Color="White" />
+            <SolidColorBrush x:Key="TimePickerButtonBackgroundPointerOver" Color="White" />
+            <SolidColorBrush x:Key="TimePickerButtonBackgroundPressed" Color="#F3F6FD" />
+            <SolidColorBrush x:Key="TimePickerButtonBackgroundFocused" Color="White" />
+            <SolidColorBrush x:Key="TimePickerButtonBorderBrush" Color="#7F9DB9" />
+            <SolidColorBrush x:Key="TimePickerButtonBorderBrushPointerOver" Color="#316AC5" />
+            <SolidColorBrush x:Key="TimePickerButtonBorderBrushPressed" Color="#316AC5" />
+
+            <!-- Check boxes: white box, dark blue edge, green check, warm hover -->
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="White" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#FFF0CF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" Color="#E6E5DC" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="White" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#FFF0CF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#E6E5DC" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#1C5180" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#1C5180" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#1C5180" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#1C5180" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#1C5180" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#1C5180" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#21A121" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#21A121" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#1A801A" />
+
+            <!-- Radio buttons: white circle, dark blue edge, green dot -->
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFill" Color="White" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPointerOver" Color="#FFF0CF" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPressed" Color="#E6E5DC" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStroke" Color="#1C5180" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePointerOver" Color="#1C5180" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePressed" Color="#1C5180" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="White" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="#FFF0CF" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="#E6E5DC" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#1C5180" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="#1C5180" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePressed" Color="#1C5180" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="#21A121" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver" Color="#21A121" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed" Color="#1A801A" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphStroke" Color="Transparent" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphStrokeChecked" Color="Transparent" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphStrokeCheckedPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphStrokeCheckedPressed" Color="Transparent" />
+            <x:Double x:Key="RadioButtonCheckGlyphSize">8</x:Double>
+            <x:Double x:Key="RadioButtonCheckGlyphPointerOverSize">8</x:Double>
+            <x:Double x:Key="RadioButtonCheckGlyphPressedOverSize">7</x:Double>
+
+            <!-- Lists: soft blue selection with the XP selection blue as indicator -->
+            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#EEF3FC" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="#DCE6F8" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#CFDDF5" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#C1D2EE" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#B5C9EC" />
+            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#316AC5" />
+
+            <!-- Tooltips -->
+            <SolidColorBrush x:Key="ToolTipBackground" Color="#FFFFE1" />
+            <SolidColorBrush x:Key="ToolTipForeground" Color="Black" />
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="Black" />
+
+            <!-- InfoBar = XP balloon tip: pale yellow, black edge, colored severity icon -->
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#FFFFE1" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#FFFFE1" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#FFFFE1" />
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#FFF4EE" />
+            <SolidColorBrush x:Key="InfoBarBorderBrush" Color="Black" />
+            <Thickness x:Key="InfoBarBorderThickness">1</Thickness>
+            <SolidColorBrush x:Key="InfoBarTitleForeground" Color="Black" />
+            <SolidColorBrush x:Key="InfoBarMessageForeground" Color="Black" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityIconBackground" Color="#316AC5" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityIconBackground" Color="#21A121" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityIconBackground" Color="#E5A01A" />
+            <SolidColorBrush x:Key="InfoBarErrorSeverityIconBackground" Color="#D3321E" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityIconForeground" Color="White" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityIconForeground" Color="White" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityIconForeground" Color="Black" />
+            <SolidColorBrush x:Key="InfoBarErrorSeverityIconForeground" Color="White" />
+
+            <!-- Hyperlinks -->
+            <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#0046D5" />
+            <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#2D6BE0" />
+            <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#003399" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <!-- Palette ("Royale Noir"-style: charcoal bodies, slate borders, graphite/navy chrome) -->
+            <SolidColorBrush x:Key="LunaWindowBrush" Color="#2B2B2B" />
+            <SolidColorBrush x:Key="LunaPanelBrush" Color="#333333" />
+            <SolidColorBrush x:Key="LunaPanelAltBrush" Color="#2E2E2E" />
+            <SolidColorBrush x:Key="LunaPanelBorderBrush" Color="#5F6F86" />
+            <SolidColorBrush x:Key="LunaGridLineBrush" Color="#4A4A4A" />
+            <SolidColorBrush x:Key="LunaGridLineLightBrush" Color="#3B3B3B" />
+            <SolidColorBrush x:Key="LunaGroupBorderBrush" Color="#565656" />
+            <SolidColorBrush x:Key="LunaWindowFrameBrush" Color="#1D2534" />
+            <SolidColorBrush x:Key="LunaWindowFrameInactiveBrush" Color="#41464F" />
+            <SolidColorBrush x:Key="LunaTooltipBrush" Color="#3A392E" />
+            <SolidColorBrush x:Key="LunaTextBrush" Color="#E8E8E8" />
+            <SolidColorBrush x:Key="LunaMutedTextBrush" Color="#B0B0B0" />
+            <SolidColorBrush x:Key="LunaDisabledTextBrush" Color="#777777" />
+            <SolidColorBrush x:Key="LunaHeadingBrush" Color="#9DBDFF" />
+            <SolidColorBrush x:Key="LunaBlueTextBrush" Color="#86AAF2" />
+            <SolidColorBrush x:Key="LunaGroupHeaderBrush" Color="#8DB0F5" />
+            <SolidColorBrush x:Key="LunaLinkBrush" Color="#A8C4FF" />
+            <SolidColorBrush x:Key="LunaLinkHoverBrush" Color="#D0DFFF" />
+            <SolidColorBrush x:Key="LunaSelectionBrush" Color="#3D6BC2" />
+            <SolidColorBrush x:Key="LunaSelectionLightBrush" Color="#2F4466" />
+            <SolidColorBrush x:Key="LunaHotBrush" Color="#F8B330" />
+            <SolidColorBrush x:Key="LunaHotDarkBrush" Color="#E5A01A" />
+            <SolidColorBrush x:Key="LunaXpBrush" Color="#74D474" />
+            <SolidColorBrush x:Key="LunaXpGreenBrush" Color="#3E9E3E" />
+            <SolidColorBrush x:Key="LunaStreakBrush" Color="#FF9C42" />
+            <SolidColorBrush x:Key="LunaDangerBrush" Color="#FF7A6B" />
+            <SolidColorBrush x:Key="LunaNowLineBrush" Color="#FF5A43" />
+            <SolidColorBrush x:Key="LunaTodayTintBrush" Color="#323A48" />
+            <SolidColorBrush x:Key="LunaOfflineBrush" Color="#463B1C" />
+            <SolidColorBrush x:Key="LunaOfflineBorderBrush" Color="#C98F1A" />
+            <SolidColorBrush x:Key="LunaOfflineTextBrush" Color="#FFD98A" />
+
+            <!-- Gradients -->
+            <LinearGradientBrush x:Key="LunaTitleBarBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#56627A" Offset="0" />
+                <GradientStop Color="#27324A" Offset="0.1" />
+                <GradientStop Color="#1B2438" Offset="0.45" />
+                <GradientStop Color="#202B42" Offset="0.8" />
+                <GradientStop Color="#10172A" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaTitleBarInactiveBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#5E636C" Offset="0" />
+                <GradientStop Color="#474C55" Offset="0.12" />
+                <GradientStop Color="#3E434B" Offset="0.6" />
+                <GradientStop Color="#373B42" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaTaskPaneBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#3C485C" Offset="0" />
+                <GradientStop Color="#252C3A" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaTaskPanelHeaderBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#58647A" Offset="0" />
+                <GradientStop Color="#3A4356" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaTaskPanelSpecialHeaderBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#15306A" Offset="0" />
+                <GradientStop Color="#2B4E92" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="LunaTaskPanelBodyBrush" Color="#2E3544" />
+            <SolidColorBrush x:Key="LunaTaskPanelSpecialBodyBrush" Color="#333B4B" />
+            <LinearGradientBrush x:Key="LunaHeaderRowBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#4A5A7A" Offset="0" />
+                <GradientStop Color="#33415E" Offset="0.5" />
+                <GradientStop Color="#283450" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaToolbarBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#3C3C3C" Offset="0" />
+                <GradientStop Color="#2F2F2F" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaButtonBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#575757" Offset="0" />
+                <GradientStop Color="#454545" Offset="0.55" />
+                <GradientStop Color="#3C3C3C" Offset="0.85" />
+                <GradientStop Color="#2C2C2C" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaButtonPressedBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#222222" Offset="0" />
+                <GradientStop Color="#2E2E2E" Offset="0.3" />
+                <GradientStop Color="#3A3A3A" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="LunaButtonDisabledBrush" Color="#323232" />
+            <SolidColorBrush x:Key="LunaButtonBorderBrush" Color="#7A8AA3" />
+            <SolidColorBrush x:Key="LunaButtonDisabledBorderBrush" Color="#4A4A4A" />
+            <LinearGradientBrush x:Key="LunaButtonHotRingBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FFE3A8" Offset="0" />
+                <GradientStop Color="#F8B330" Offset="0.35" />
+                <GradientStop Color="#E5A01A" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaButtonDefaultRingBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#9CB9EE" Offset="0" />
+                <GradientStop Color="#5F86D2" Offset="0.4" />
+                <GradientStop Color="#4363B8" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaStartButtonBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#6FA56F" Offset="0" />
+                <GradientStop Color="#447E44" Offset="0.16" />
+                <GradientStop Color="#3A703A" Offset="0.55" />
+                <GradientStop Color="#336533" Offset="0.85" />
+                <GradientStop Color="#264D26" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaStartButtonHoverBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#80B380" Offset="0" />
+                <GradientStop Color="#4C894C" Offset="0.16" />
+                <GradientStop Color="#417B41" Offset="0.55" />
+                <GradientStop Color="#386D38" Offset="0.85" />
+                <GradientStop Color="#2A532A" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaStartButtonPressedBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#203F20" Offset="0" />
+                <GradientStop Color="#2B552B" Offset="0.3" />
+                <GradientStop Color="#336233" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="LunaStartButtonBorderBrush" Color="#1A331A" />
+            <LinearGradientBrush x:Key="LunaCaptionButtonBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#7C8BA6" Offset="0" />
+                <GradientStop Color="#4A5874" Offset="0.45" />
+                <GradientStop Color="#36425A" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaCaptionButtonHoverBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#98A7C2" Offset="0" />
+                <GradientStop Color="#5E6E8E" Offset="0.45" />
+                <GradientStop Color="#465472" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaCaptionButtonPressedBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#232B3B" Offset="0" />
+                <GradientStop Color="#303A50" Offset="0.5" />
+                <GradientStop Color="#4A5674" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaCaptionCloseBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#D08A7C" Offset="0" />
+                <GradientStop Color="#B04432" Offset="0.45" />
+                <GradientStop Color="#8E3122" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaCaptionCloseHoverBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#E6A090" Offset="0" />
+                <GradientStop Color="#C85440" Offset="0.45" />
+                <GradientStop Color="#A63A28" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaCaptionClosePressedBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#6E2216" Offset="0" />
+                <GradientStop Color="#8E3122" Offset="0.5" />
+                <GradientStop Color="#B04432" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaProgressFillBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#9CD99A" Offset="0" />
+                <GradientStop Color="#46B843" Offset="0.3" />
+                <GradientStop Color="#2E9E2E" Offset="0.65" />
+                <GradientStop Color="#238423" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="LunaBackArrowBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#7CC47C" Offset="0" />
+                <GradientStop Color="#3A963A" Offset="0.5" />
+                <GradientStop Color="#226F22" Offset="1" />
+            </LinearGradientBrush>
+
+            <!-- Chrome details, icons, avatar -->
+            <SolidColorBrush x:Key="LunaTitleTextBrush" Color="#F2F4F8" />
+            <SolidColorBrush x:Key="LunaTitleShadowBrush" Color="#000000" />
+            <SolidColorBrush x:Key="LunaOnAccentTextBrush" Color="White" />
+            <SolidColorBrush x:Key="LunaHeaderRowBorderBrush" Color="#1A2233" />
+            <SolidColorBrush x:Key="LunaHeaderRowSeparatorBrush" Color="#33FFFFFF" />
+            <SolidColorBrush x:Key="LunaBalloonBorderBrush" Color="#8C8A70" />
+            <SolidColorBrush x:Key="LunaTooltipBorderBrush" Color="#8C8A70" />
+            <SolidColorBrush x:Key="LunaTooltipTextBrush" Color="#F2F0DC" />
+            <SolidColorBrush x:Key="LunaTaskPanelBorderBrush" Color="#4A5468" />
+            <SolidColorBrush x:Key="LunaTaskPanelChevronFillBrush" Color="#33FFFFFF" />
+            <SolidColorBrush x:Key="LunaTaskPanelChevronHoverBrush" Color="#55FFFFFF" />
+            <SolidColorBrush x:Key="LunaToolbarHoverBorderBrush" Color="#6A6A6A" />
+            <SolidColorBrush x:Key="LunaToolbarPressedBrush" Color="#262626" />
+            <SolidColorBrush x:Key="LunaToolbarPressedBorderBrush" Color="#7A7A7A" />
+            <SolidColorBrush x:Key="LunaProgressTrackBrush" Color="#1E1E1E" />
+            <SolidColorBrush x:Key="LunaProgressBorderBrush" Color="#7A7A7A" />
+            <SolidColorBrush x:Key="LunaProgressErrorBrush" Color="#E0665F" />
+            <SolidColorBrush x:Key="LunaProgressPausedBrush" Color="#E5A01A" />
+            <SolidColorBrush x:Key="LunaSwatchBorderBrush" Color="#66FFFFFF" />
+            <SolidColorBrush x:Key="LunaFocusRectBrush" Color="White" />
+            <SolidColorBrush x:Key="LunaBackArrowBorderBrush" Color="#1B4F1B" />
+            <SolidColorBrush x:Key="LunaIconBlueBrush" Color="#8DB0F5" />
+            <SolidColorBrush x:Key="LunaIconGoldBrush" Color="#E8B44A" />
+            <SolidColorBrush x:Key="LunaIconGreenBrush" Color="#74D474" />
+            <SolidColorBrush x:Key="LunaIconRedBrush" Color="#FF8F6B" />
+            <SolidColorBrush x:Key="LunaDialogSmokeBrush" Color="#66000000" />
+            <Color x:Key="LunaAvatarAccentColor">#5F86D2</Color>
+            <Color x:Key="LunaAvatarFrameColor">#E5A01A</Color>
+            <Color x:Key="LunaAvatarEmblemColor">#F2F2F2</Color>
+
+            <!-- Legacy aliases (pre-Luna markup); prefer Luna* keys -->
+            <SolidColorBrush x:Key="TqAccentBrush" Color="#86AAF2" />
+            <SolidColorBrush x:Key="TqBackgroundBrush" Color="#2B2B2B" />
+            <SolidColorBrush x:Key="TqSurfaceBrush" Color="#333333" />
+            <SolidColorBrush x:Key="TqSurfaceHighBrush" Color="#3B3B3B" />
+            <SolidColorBrush x:Key="TqTextBrush" Color="#E8E8E8" />
+            <SolidColorBrush x:Key="TqMutedTextBrush" Color="#B0B0B0" />
+            <SolidColorBrush x:Key="TqHighlightBrush" Color="#86AAF2" />
+
+            <!-- Fluent lightweight overrides (dark) -->
+            <Color x:Key="SystemAccentColor">#3D6BC2</Color>
+            <Color x:Key="SystemAccentColorLight1">#5F86D2</Color>
+            <Color x:Key="SystemAccentColorLight2">#86A6E0</Color>
+            <Color x:Key="SystemAccentColorLight3">#AFC5EC</Color>
+            <Color x:Key="SystemAccentColorDark1">#3360B0</Color>
+            <Color x:Key="SystemAccentColorDark2">#2A4F94</Color>
+            <Color x:Key="SystemAccentColorDark3">#213F78</Color>
+
+            <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#2B2B2B" />
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#E8E8E8" />
+            <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#C0C0C0" />
+
+            <SolidColorBrush x:Key="TextControlBackground" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1A1A1A" />
+            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#2E2E2E" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#6B7A8F" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#8796AC" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#6F95E0" />
+            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#444444" />
+            <SolidColorBrush x:Key="TextControlElevationBorderBrush" Color="#6B7A8F" />
+            <SolidColorBrush x:Key="TextControlElevationBorderFocusedBrush" Color="#6F95E0" />
+            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+            <SolidColorBrush x:Key="TextControlForeground" Color="#EDEDED" />
+            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#EDEDED" />
+            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="White" />
+            <SolidColorBrush x:Key="TextControlHeaderForeground" Color="#E8E8E8" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#9A9A9A" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#9A9A9A" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#808080" />
+
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#262626" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#2A3240" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#2E2E2E" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#6B7A8F" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#6F95E0" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#6F95E0" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="#444444" />
+            <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#AFC0DA" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#2A2A2A" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#6B7A8F" />
+
+            <SolidColorBrush x:Key="TimePickerButtonBackground" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="TimePickerButtonBackgroundPointerOver" Color="#262626" />
+            <SolidColorBrush x:Key="TimePickerButtonBackgroundPressed" Color="#2A3240" />
+            <SolidColorBrush x:Key="TimePickerButtonBackgroundFocused" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="TimePickerButtonBorderBrush" Color="#6B7A8F" />
+            <SolidColorBrush x:Key="TimePickerButtonBorderBrushPointerOver" Color="#6F95E0" />
+            <SolidColorBrush x:Key="TimePickerButtonBorderBrushPressed" Color="#6F95E0" />
+
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#4A3D1E" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" Color="#2A2A2A" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#4A3D1E" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#2A2A2A" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#5FD35F" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#5FD35F" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#4AB84A" />
+
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFill" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPointerOver" Color="#4A3D1E" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPressed" Color="#2A2A2A" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStroke" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePointerOver" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePressed" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="#4A3D1E" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="#2A2A2A" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePressed" Color="#8FA3BF" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="#5FD35F" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver" Color="#5FD35F" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed" Color="#4AB84A" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphStroke" Color="Transparent" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphStrokeChecked" Color="Transparent" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphStrokeCheckedPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphStrokeCheckedPressed" Color="Transparent" />
+            <x:Double x:Key="RadioButtonCheckGlyphSize">8</x:Double>
+            <x:Double x:Key="RadioButtonCheckGlyphPointerOverSize">8</x:Double>
+            <x:Double x:Key="RadioButtonCheckGlyphPressedOverSize">7</x:Double>
+
+            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#353C4A" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="#3A4458" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#2F4466" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#364D73" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#3D5680" />
+            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#6F95E0" />
+
+            <SolidColorBrush x:Key="ToolTipBackground" Color="#3A392E" />
+            <SolidColorBrush x:Key="ToolTipForeground" Color="#F2F0DC" />
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#8C8A70" />
+
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#3A392E" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#2F3A2E" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#3E3726" />
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#432C28" />
+            <SolidColorBrush x:Key="InfoBarBorderBrush" Color="#8C8A70" />
+            <Thickness x:Key="InfoBarBorderThickness">1</Thickness>
+            <SolidColorBrush x:Key="InfoBarTitleForeground" Color="#F2F0DC" />
+            <SolidColorBrush x:Key="InfoBarMessageForeground" Color="#E8E6D2" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityIconBackground" Color="#5F86D2" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityIconBackground" Color="#3E9E3E" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityIconBackground" Color="#E5A01A" />
+            <SolidColorBrush x:Key="InfoBarErrorSeverityIconBackground" Color="#D9534F" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityIconForeground" Color="White" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityIconForeground" Color="White" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityIconForeground" Color="Black" />
+            <SolidColorBrush x:Key="InfoBarErrorSeverityIconForeground" Color="White" />
+
+            <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#9DBDFF" />
+            <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#C4D7FF" />
+            <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#7FA2E8" />
+
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- ===================== Fonts ===================== -->
+    <FontFamily x:Key="LunaFontFamily">Tahoma, Segoe UI</FontFamily>
+    <FontFamily x:Key="LunaTitleFontFamily">Trebuchet MS, Tahoma, Segoe UI</FontFamily>
+    <FontFamily x:Key="ContentControlThemeFontFamily">Tahoma, Segoe UI</FontFamily>
+    <x:Double x:Key="ControlContentThemeFontSize">12</x:Double>
+    <x:Double x:Key="ToolTipContentThemeFontSize">11</x:Double>
+    <x:Double x:Key="TextControlThemeMinHeight">24</x:Double>
+    <Thickness x:Key="TextControlThemePadding">6,3,6,3</Thickness>
+    <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+    <!-- ===================== Text styles ===================== -->
+    <Style x:Key="LunaBodyTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaTextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="LunaPageTitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LunaTitleFontFamily}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaHeadingBrush}" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="LunaSectionTitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaBlueTextBrush}" />
+        <Setter Property="Margin" Value="0,8,0,6" />
+    </Style>
+    <Style x:Key="LunaMutedTextStyle" TargetType="TextBlock" BasedOn="{StaticResource LunaBodyTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource LunaMutedTextBrush}" />
+    </Style>
+    <Style x:Key="LunaCaptionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource LunaMutedTextStyle}">
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style x:Key="LunaHeaderRowTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaOnAccentTextBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- ===================== Containers ===================== -->
+    <Style x:Key="LunaCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource LunaPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaPanelBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style x:Key="LunaHeaderRowStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource LunaHeaderRowBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaHeaderRowBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="8,4" />
+    </Style>
+    <Style x:Key="LunaBalloonStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource LunaTooltipBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaBalloonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="10,6" />
+    </Style>
+
+    <Style TargetType="c:GroupBox">
+        <Setter Property="Background" Value="{ThemeResource LunaWindowBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaGroupBorderBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaTextBrush}" />
+        <Setter Property="Padding" Value="12,14,12,12" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:GroupBox">
+                    <Grid>
+                        <Border Margin="0,7,0,0" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Border>
+                        <ContentPresenter Content="{TemplateBinding Header}" Background="{TemplateBinding Background}" Foreground="{ThemeResource LunaGroupHeaderBrush}"
+                                          Margin="8,0,0,0" Padding="3,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="12" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Task pane panel header: the whole strip toggles the panel (IsChecked = expanded). -->
+    <Style x:Key="LunaTaskPanelHeaderToggleStyle" TargetType="ToggleButton">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="4,4,0,0" MinHeight="25" Padding="11,0,6,0">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Target="ChevronRotation.Angle" Value="180" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="ChevronRotation.Angle" Value="180" />
+                                        <Setter Target="HeaderText.Opacity" Value="0.75" />
+                                        <Setter Target="Circle.Fill" Value="{ThemeResource LunaTaskPanelChevronHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="ChevronRotation.Angle" Value="180" />
+                                        <Setter Target="HeaderText.Opacity" Value="0.6" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Checked" />
+                                <VisualState x:Name="CheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HeaderText.Opacity" Value="0.75" />
+                                        <Setter Target="Circle.Fill" Value="{ThemeResource LunaTaskPanelChevronHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HeaderText.Opacity" Value="0.6" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ContentPresenter x:Name="HeaderText" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                          VerticalAlignment="Center" TextWrapping="NoWrap" />
+                        <Grid Grid.Column="1" Width="18" Height="18" VerticalAlignment="Center">
+                            <Ellipse x:Name="Circle" Fill="{ThemeResource LunaTaskPanelChevronFillBrush}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1" Opacity="0.9" />
+                            <Path Data="M0,4 L4,0 L8,4 M0,8 L4,4 L8,8" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6"
+                                  Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                <Path.RenderTransform>
+                                    <RotateTransform x:Name="ChevronRotation" Angle="0" />
+                                </Path.RenderTransform>
+                            </Path>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LunaTaskPanelStyle" TargetType="c:TaskPanel">
+        <Setter Property="HeaderBackground" Value="{ThemeResource LunaTaskPanelHeaderBrush}" />
+        <Setter Property="HeaderForeground" Value="{ThemeResource LunaLinkBrush}" />
+        <Setter Property="Background" Value="{ThemeResource LunaTaskPanelBodyBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaTaskPanelBorderBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaTextBrush}" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:TaskPanel">
+                    <StackPanel>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="ExpandStates">
+                                <VisualState x:Name="Expanded" />
+                                <VisualState x:Name="Collapsed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Body.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <ToggleButton Style="{StaticResource LunaTaskPanelHeaderToggleStyle}" Content="{TemplateBinding Header}"
+                                      Background="{TemplateBinding HeaderBackground}" Foreground="{TemplateBinding HeaderForeground}"
+                                      IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                        <Border x:Name="Body" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1,0,1,1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Border>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="c:TaskPanel" BasedOn="{StaticResource LunaTaskPanelStyle}" />
+    <Style x:Key="LunaTaskPanelSpecialStyle" TargetType="c:TaskPanel" BasedOn="{StaticResource LunaTaskPanelStyle}">
+        <Setter Property="HeaderBackground" Value="{ThemeResource LunaTaskPanelSpecialHeaderBrush}" />
+        <Setter Property="HeaderForeground" Value="{ThemeResource LunaOnAccentTextBrush}" />
+        <Setter Property="Background" Value="{ThemeResource LunaTaskPanelSpecialBodyBrush}" />
+    </Style>
+
+    <!-- ===================== Buttons ===================== -->
+    <Style x:Key="LunaButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource LunaButtonBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaTextBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="12,3,12,4" />
+        <Setter Property="MinHeight" Value="23" />
+        <Setter Property="MinWidth" Value="75" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="-2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="RootGrid">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HotRing.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaButtonPressedBrush}" />
+                                        <Setter Target="ContentPresenter.Margin" Value="1,1,0,0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaButtonDisabledBrush}" />
+                                        <Setter Target="Face.BorderBrush" Value="{ThemeResource LunaButtonDisabledBorderBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource LunaDisabledTextBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
+                        <Border x:Name="HotRing" Margin="1" BorderThickness="2,1,2,2" CornerRadius="2" BorderBrush="{ThemeResource LunaButtonHotRingBrush}"
+                                Opacity="0" IsHitTestVisible="False" />
+                        <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          ContentTransitions="{TemplateBinding ContentTransitions}" Padding="{TemplateBinding Padding}"
+                                          Foreground="{TemplateBinding Foreground}" FontWeight="{TemplateBinding FontWeight}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Button" BasedOn="{StaticResource LunaButtonStyle}" />
+
+    <!-- Default (primary) button: same face plus the XP blue inner ring. -->
+    <Style x:Key="LunaDefaultButtonStyle" TargetType="Button" BasedOn="{StaticResource LunaButtonStyle}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="RootGrid">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HotRing.Opacity" Value="1" />
+                                        <Setter Target="DefaultRing.Opacity" Value="0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaButtonPressedBrush}" />
+                                        <Setter Target="DefaultRing.Opacity" Value="0" />
+                                        <Setter Target="ContentPresenter.Margin" Value="1,1,0,0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaButtonDisabledBrush}" />
+                                        <Setter Target="Face.BorderBrush" Value="{ThemeResource LunaButtonDisabledBorderBrush}" />
+                                        <Setter Target="DefaultRing.Opacity" Value="0" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource LunaDisabledTextBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
+                        <Border x:Name="DefaultRing" Margin="1" BorderThickness="2,1,2,2" CornerRadius="2" BorderBrush="{ThemeResource LunaButtonDefaultRingBrush}" IsHitTestVisible="False" />
+                        <Border x:Name="HotRing" Margin="1" BorderThickness="2,1,2,2" CornerRadius="2" BorderBrush="{ThemeResource LunaButtonHotRingBrush}"
+                                Opacity="0" IsHitTestVisible="False" />
+                        <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          ContentTransitions="{TemplateBinding ContentTransitions}" Padding="{TemplateBinding Padding}"
+                                          Foreground="{TemplateBinding Foreground}" FontWeight="{TemplateBinding FontWeight}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource LunaDefaultButtonStyle}" />
+
+    <!-- Green "Start"-style call to action. -->
+    <Style x:Key="LunaStartButtonStyle" TargetType="Button" BasedOn="{StaticResource LunaButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource LunaStartButtonBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaStartButtonBorderBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaOnAccentTextBrush}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="16,4,20,5" />
+        <Setter Property="MinHeight" Value="27" />
+        <Setter Property="CornerRadius" Value="4,12,12,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="RootGrid">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaStartButtonHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaStartButtonPressedBrush}" />
+                                        <Setter Target="ContentPresenter.Margin" Value="1,1,0,0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaButtonDisabledBrush}" />
+                                        <Setter Target="Face.BorderBrush" Value="{ThemeResource LunaButtonDisabledBorderBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource LunaDisabledTextBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
+                        <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                                          FontWeight="{TemplateBinding FontWeight}" FontStyle="{TemplateBinding FontStyle}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Flat toolbar button (Explorer toolbar): raised on hover, sunken when pressed. -->
+    <Style x:Key="LunaToolbarButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaTextBrush}" />
+        <Setter Property="Padding" Value="5,2,7,2" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="-1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="3">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaButtonBackgroundBrush}" />
+                                        <Setter Target="Face.BorderBrush" Value="{ThemeResource LunaToolbarHoverBorderBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaToolbarPressedBrush}" />
+                                        <Setter Target="Face.BorderBrush" Value="{ThemeResource LunaToolbarPressedBorderBrush}" />
+                                        <Setter Target="ContentPresenter.Margin" Value="1,1,0,0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Task-pane link: blue text, underline + lighter on hover. -->
+    <Style x:Key="LunaTaskLinkStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaLinkBrush}" />
+        <Setter Property="Padding" Value="2,3" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource LunaLinkHoverBrush}" />
+                                        <Setter Target="Underline.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource LunaHeadingBrush}" />
+                                        <Setter Target="Underline.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource LunaDisabledTextBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <StackPanel HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+                            <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}" FontWeight="{TemplateBinding FontWeight}"
+                                              AutomationProperties.AccessibilityView="Raw" />
+                            <Rectangle x:Name="Underline" Height="1" Fill="{ThemeResource LunaLinkHoverBrush}" Opacity="0" Margin="20,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Title-bar caption buttons (minimize / maximize / close). Content is a white glyph Path. -->
+    <Style x:Key="LunaCaptionButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="21" />
+        <Setter Property="Height" Value="21" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="{ThemeResource LunaCaptionButtonBrush}" />
+        <Setter Property="BorderBrush" Value="White" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="3">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaCaptionButtonHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaCaptionButtonPressedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Opacity" Value="0.5" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="LunaCaptionCloseButtonStyle" TargetType="Button" BasedOn="{StaticResource LunaCaptionButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource LunaCaptionCloseBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="3">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaCaptionCloseHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaCaptionClosePressedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Implicit control styles ===================== -->
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="{ThemeResource LunaTooltipBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaTooltipBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{ThemeResource LunaTooltipTextBrush}" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="5,2,5,3" />
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+
+    <Style TargetType="InfoBar">
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+    </Style>
+
+    <Style TargetType="FlyoutPresenter">
+        <Setter Property="Background" Value="{ThemeResource LunaPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaPanelBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+    </Style>
+
+    <Style TargetType="CheckBox">
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MinHeight" Value="24" />
+    </Style>
+    <Style TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MinHeight" Value="24" />
+    </Style>
+
+    <!-- XP progress bar: white rounded track, green segmented blocks. The ProgressBar code sizes the named Rectangles. -->
+    <Style x:Key="LunaProgressBarStyle" TargetType="ProgressBar">
+        <Setter Property="Foreground" Value="{ThemeResource LunaProgressFillBrush}" />
+        <Setter Property="Background" Value="{ThemeResource LunaProgressTrackBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaProgressBorderBrush}" />
+        <Setter Property="MinHeight" Value="14" />
+        <Setter Property="Padding" Value="3" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid x:Name="LayoutRoot" Height="{TemplateBinding MinHeight}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="Determinate" />
+                                <VisualState x:Name="Updating" />
+                                <VisualState x:Name="UpdatingError">
+                                    <VisualState.Setters>
+                                        <Setter Target="DeterminateProgressBarIndicator.Fill" Value="{ThemeResource LunaProgressErrorBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Error">
+                                    <VisualState.Setters>
+                                        <Setter Target="DeterminateProgressBarIndicator.Fill" Value="{ThemeResource LunaProgressErrorBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Paused">
+                                    <VisualState.Setters>
+                                        <Setter Target="DeterminateProgressBarIndicator.Fill" Value="{ThemeResource LunaProgressPausedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Indeterminate">
+                                    <VisualState.Setters>
+                                        <Setter Target="DeterminateProgressBarIndicator.Opacity" Value="0" />
+                                        <Setter Target="IndeterminateProgressBarIndicator.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="IndeterminateProgressBarIndicator" Storyboard.TargetProperty="(UIElement.RenderTransform).(CompositeTransform.TranslateX)">
+                                            <DiscreteDoubleKeyFrame KeyTime="0" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ContainerAnimationStartPosition}" />
+                                            <LinearDoubleKeyFrame KeyTime="0:0:2" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ContainerAnimationEndPosition}" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminateError">
+                                    <VisualState.Setters>
+                                        <Setter Target="DeterminateProgressBarIndicator.Opacity" Value="0" />
+                                        <Setter Target="IndeterminateProgressBarIndicator2.Opacity" Value="1" />
+                                        <Setter Target="IndeterminateProgressBarIndicator2.Fill" Value="{ThemeResource LunaProgressErrorBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminatePaused">
+                                    <VisualState.Setters>
+                                        <Setter Target="DeterminateProgressBarIndicator.Opacity" Value="0" />
+                                        <Setter Target="IndeterminateProgressBarIndicator2.Opacity" Value="1" />
+                                        <Setter Target="IndeterminateProgressBarIndicator2.Fill" Value="{ThemeResource LunaProgressPausedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="3" />
+                        <Grid Clip="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClipRect}">
+                            <Rectangle x:Name="ProgressBarTrack" Fill="Transparent" Margin="3" />
+                            <Rectangle x:Name="DeterminateProgressBarIndicator" Fill="{TemplateBinding Foreground}" Margin="3,3,0,3" HorizontalAlignment="Left" />
+                            <Rectangle x:Name="IndeterminateProgressBarIndicator" Fill="{TemplateBinding Foreground}" Margin="3,3,0,3" HorizontalAlignment="Left" Opacity="0">
+                                <Rectangle.RenderTransform>
+                                    <CompositeTransform />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                            <Rectangle x:Name="IndeterminateProgressBarIndicator2" Fill="{TemplateBinding Foreground}" Margin="3,3,0,3" HorizontalAlignment="Left" Opacity="0">
+                                <Rectangle.RenderTransform>
+                                    <CompositeTransform />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                            <!-- 2px white gaps every 10px turn the fill into XP blocks (invisible over the white track). -->
+                            <Path Fill="{TemplateBinding Background}" Margin="3" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"
+                                  Data="M8,0h2v40h-2zM18,0h2v40h-2zM28,0h2v40h-2zM38,0h2v40h-2zM48,0h2v40h-2zM58,0h2v40h-2zM68,0h2v40h-2zM78,0h2v40h-2zM88,0h2v40h-2zM98,0h2v40h-2zM108,0h2v40h-2zM118,0h2v40h-2zM128,0h2v40h-2zM138,0h2v40h-2zM148,0h2v40h-2zM158,0h2v40h-2zM168,0h2v40h-2zM178,0h2v40h-2zM188,0h2v40h-2zM198,0h2v40h-2zM208,0h2v40h-2zM218,0h2v40h-2zM228,0h2v40h-2zM238,0h2v40h-2zM248,0h2v40h-2zM258,0h2v40h-2zM268,0h2v40h-2zM278,0h2v40h-2zM288,0h2v40h-2zM298,0h2v40h-2zM308,0h2v40h-2zM318,0h2v40h-2zM328,0h2v40h-2zM338,0h2v40h-2zM348,0h2v40h-2zM358,0h2v40h-2zM368,0h2v40h-2zM378,0h2v40h-2zM388,0h2v40h-2zM398,0h2v40h-2zM408,0h2v40h-2zM418,0h2v40h-2zM428,0h2v40h-2zM438,0h2v40h-2zM448,0h2v40h-2zM458,0h2v40h-2zM468,0h2v40h-2zM478,0h2v40h-2zM488,0h2v40h-2zM498,0h2v40h-2zM508,0h2v40h-2zM518,0h2v40h-2zM528,0h2v40h-2zM538,0h2v40h-2zM548,0h2v40h-2zM558,0h2v40h-2zM568,0h2v40h-2zM578,0h2v40h-2zM588,0h2v40h-2zM598,0h2v40h-2zM608,0h2v40h-2zM618,0h2v40h-2zM628,0h2v40h-2zM638,0h2v40h-2zM648,0h2v40h-2zM658,0h2v40h-2zM668,0h2v40h-2zM678,0h2v40h-2zM688,0h2v40h-2zM698,0h2v40h-2zM708,0h2v40h-2zM718,0h2v40h-2zM728,0h2v40h-2zM738,0h2v40h-2zM748,0h2v40h-2zM758,0h2v40h-2zM768,0h2v40h-2zM778,0h2v40h-2zM788,0h2v40h-2zM798,0h2v40h-2zM808,0h2v40h-2zM818,0h2v40h-2zM828,0h2v40h-2zM838,0h2v40h-2zM848,0h2v40h-2zM858,0h2v40h-2zM868,0h2v40h-2zM878,0h2v40h-2zM888,0h2v40h-2zM898,0h2v40h-2zM908,0h2v40h-2zM918,0h2v40h-2zM928,0h2v40h-2zM938,0h2v40h-2zM948,0h2v40h-2zM958,0h2v40h-2zM968,0h2v40h-2zM978,0h2v40h-2zM988,0h2v40h-2zM998,0h2v40h-2zM1008,0h2v40h-2zM1018,0h2v40h-2zM1028,0h2v40h-2zM1038,0h2v40h-2zM1048,0h2v40h-2zM1058,0h2v40h-2zM1068,0h2v40h-2zM1078,0h2v40h-2zM1088,0h2v40h-2zM1098,0h2v40h-2zM1108,0h2v40h-2zM1118,0h2v40h-2zM1128,0h2v40h-2zM1138,0h2v40h-2zM1148,0h2v40h-2zM1158,0h2v40h-2zM1168,0h2v40h-2zM1178,0h2v40h-2zM1188,0h2v40h-2zM1198,0h2v40h-2zM1208,0h2v40h-2zM1218,0h2v40h-2zM1228,0h2v40h-2zM1238,0h2v40h-2zM1248,0h2v40h-2zM1258,0h2v40h-2zM1268,0h2v40h-2zM1278,0h2v40h-2zM1288,0h2v40h-2zM1298,0h2v40h-2zM1308,0h2v40h-2zM1318,0h2v40h-2zM1328,0h2v40h-2zM1338,0h2v40h-2zM1348,0h2v40h-2zM1358,0h2v40h-2zM1368,0h2v40h-2zM1378,0h2v40h-2zM1388,0h2v40h-2zM1398,0h2v40h-2zM1408,0h2v40h-2zM1418,0h2v40h-2zM1428,0h2v40h-2zM1438,0h2v40h-2zM1448,0h2v40h-2zM1458,0h2v40h-2zM1468,0h2v40h-2zM1478,0h2v40h-2zM1488,0h2v40h-2zM1498,0h2v40h-2zM1508,0h2v40h-2zM1518,0h2v40h-2zM1528,0h2v40h-2zM1538,0h2v40h-2zM1548,0h2v40h-2zM1558,0h2v40h-2zM1568,0h2v40h-2zM1578,0h2v40h-2zM1588,0h2v40h-2zM1598,0h2v40h-2z" />
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ProgressBar" BasedOn="{StaticResource LunaProgressBarStyle}" />
+
+    <!-- XP window chrome for dialogs: blue title strip, beige body, blue frame. -->
+    <Style x:Key="LunaContentDialogStyle" TargetType="ContentDialog">
+        <Setter Property="Foreground" Value="{ThemeResource LunaTextBrush}" />
+        <Setter Property="Background" Value="{ThemeResource LunaWindowBrush}" />
+        <Setter Property="BorderThickness" Value="3,0,3,3" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LunaWindowFrameBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="PrimaryButtonStyle" Value="{StaticResource LunaButtonStyle}" />
+        <Setter Property="SecondaryButtonStyle" Value="{StaticResource LunaButtonStyle}" />
+        <Setter Property="CloseButtonStyle" Value="{StaticResource LunaButtonStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentDialog">
+                    <Border x:Name="Container">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="DialogShowingStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition To="DialogHidden">
+                                        <Storyboard>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LayoutRoot" Storyboard.TargetProperty="Visibility">
+                                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="Visible" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LayoutRoot" Storyboard.TargetProperty="IsHitTestVisible">
+                                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="False" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LayoutRoot" Storyboard.TargetProperty="Opacity">
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1.0" />
+                                                <LinearDoubleKeyFrame KeyTime="0:0:0.083" Value="0.0" />
+                                            </DoubleAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </VisualTransition>
+                                    <VisualTransition To="DialogShowing">
+                                        <Storyboard>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LayoutRoot" Storyboard.TargetProperty="Visibility">
+                                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="Visible" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LayoutRoot" Storyboard.TargetProperty="Opacity">
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0.0" />
+                                                <LinearDoubleKeyFrame KeyTime="0:0:0.083" Value="1.0" />
+                                            </DoubleAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </VisualTransition>
+                                </VisualStateGroup.Transitions>
+                                <VisualState x:Name="DialogHidden" />
+                                <VisualState x:Name="DialogShowing">
+                                    <VisualState.Setters>
+                                        <Setter Target="PrimaryButton.IsTabStop" Value="True" />
+                                        <Setter Target="SecondaryButton.IsTabStop" Value="True" />
+                                        <Setter Target="CloseButton.IsTabStop" Value="True" />
+                                        <Setter Target="LayoutRoot.Visibility" Value="Visible" />
+                                        <Setter Target="BackgroundElement.TabFocusNavigation" Value="Cycle" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="DialogShowingWithoutSmokeLayer">
+                                    <VisualState.Setters>
+                                        <Setter Target="PrimaryButton.IsTabStop" Value="True" />
+                                        <Setter Target="SecondaryButton.IsTabStop" Value="True" />
+                                        <Setter Target="CloseButton.IsTabStop" Value="True" />
+                                        <Setter Target="LayoutRoot.Visibility" Value="Visible" />
+                                        <Setter Target="LayoutRoot.Background" Value="{x:Null}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DialogSizingStates">
+                                <VisualState x:Name="DefaultDialogSizing" />
+                                <VisualState x:Name="FullDialogSizing">
+                                    <VisualState.Setters>
+                                        <Setter Target="BackgroundElement.VerticalAlignment" Value="Stretch" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="ButtonsVisibilityStates">
+                                <VisualState x:Name="AllVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="FirstSpacer.Width" Value="8" />
+                                        <Setter Target="SecondaryColumn.Width" Value="Auto" />
+                                        <Setter Target="SecondaryButton.(Grid.Column)" Value="3" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="NoneVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="CommandSpace.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PrimaryVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="PrimaryButton.(Grid.Column)" Value="5" />
+                                        <Setter Target="SecondaryButton.Visibility" Value="Collapsed" />
+                                        <Setter Target="CloseButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SecondaryVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="SecondaryButton.(Grid.Column)" Value="5" />
+                                        <Setter Target="PrimaryButton.Visibility" Value="Collapsed" />
+                                        <Setter Target="CloseButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CloseVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="PrimaryButton.Visibility" Value="Collapsed" />
+                                        <Setter Target="SecondaryButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PrimaryAndSecondaryVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="SecondaryButton.(Grid.Column)" Value="5" />
+                                        <Setter Target="CloseButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PrimaryAndCloseVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="SecondaryButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SecondaryAndCloseVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="PrimaryButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DefaultButtonStates">
+                                <VisualState x:Name="NoDefaultButton" />
+                                <VisualState x:Name="PrimaryAsDefaultButton">
+                                    <VisualState.Setters>
+                                        <Setter Target="PrimaryButton.Style" Value="{StaticResource LunaDefaultButtonStyle}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SecondaryAsDefaultButton">
+                                    <VisualState.Setters>
+                                        <Setter Target="SecondaryButton.Style" Value="{StaticResource LunaDefaultButtonStyle}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CloseAsDefaultButton">
+                                    <VisualState.Setters>
+                                        <Setter Target="CloseButton.Style" Value="{StaticResource LunaDefaultButtonStyle}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DialogBorderStates">
+                                <VisualState x:Name="NoBorder" />
+                                <VisualState x:Name="AccentColorBorder" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid x:Name="LayoutRoot" Visibility="Collapsed">
+                            <Rectangle x:Name="SmokeLayerBackground" Fill="{ThemeResource LunaDialogSmokeBrush}" />
+                            <Border x:Name="BackgroundElement" FlowDirection="{TemplateBinding FlowDirection}" CornerRadius="8,8,0,0"
+                                    MinWidth="320" MaxWidth="560" MinHeight="140" MaxHeight="{ThemeResource ContentDialogMaxHeight}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform x:Name="ScaleTransform" />
+                                </Border.RenderTransform>
+                                <Grid x:Name="DialogSpace">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Border Grid.Row="1" Grid.RowSpan="2" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}" />
+                                    <Border Background="{ThemeResource LunaTitleBarBrush}" CornerRadius="8,8,0,0" MinHeight="30" Padding="10,5,10,6">
+                                        <ContentControl x:Name="Title" Content="{TemplateBinding Title}" ContentTemplate="{TemplateBinding TitleTemplate}"
+                                                        FontFamily="{StaticResource LunaTitleFontFamily}" FontSize="13" FontWeight="Bold" Foreground="{ThemeResource LunaTitleTextBrush}"
+                                                        HorizontalAlignment="Left" VerticalAlignment="Center" IsTabStop="False">
+                                            <ContentControl.Template>
+                                                <ControlTemplate TargetType="ContentControl">
+                                                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                                      MaxLines="1" TextWrapping="NoWrap" />
+                                                </ControlTemplate>
+                                            </ContentControl.Template>
+                                        </ContentControl>
+                                    </Border>
+                                    <ScrollViewer x:Name="ContentScrollViewer" Grid.Row="1" Margin="3,0" HorizontalScrollBarVisibility="Disabled"
+                                                  VerticalScrollBarVisibility="Disabled" ZoomMode="Disabled" IsTabStop="False">
+                                        <Grid Padding="16,14,16,6">
+                                            <ContentPresenter x:Name="Content" ContentTemplate="{TemplateBinding ContentTemplate}" Content="{TemplateBinding Content}"
+                                                              FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}"
+                                                              Foreground="{TemplateBinding Foreground}" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </ScrollViewer>
+                                    <Grid x:Name="CommandSpace" Grid.Row="2" Margin="3,0,3,3" Padding="16,8,16,14" HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Bottom" XYFocusKeyboardNavigation="Enabled">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition x:Name="PrimaryColumn" Width="Auto" />
+                                            <ColumnDefinition x:Name="FirstSpacer" Width="0" />
+                                            <ColumnDefinition x:Name="SecondaryColumn" Width="0" />
+                                            <ColumnDefinition x:Name="SecondSpacer" Width="8" />
+                                            <ColumnDefinition x:Name="CloseColumn" Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="PrimaryButton" Grid.Column="1" IsTabStop="False" Content="{TemplateBinding PrimaryButtonText}" IsEnabled="{TemplateBinding IsPrimaryButtonEnabled}"
+                                                Style="{TemplateBinding PrimaryButtonStyle}" ElementSoundMode="FocusOnly" HorizontalAlignment="Stretch" />
+                                        <Button x:Name="SecondaryButton" Grid.Column="1" IsTabStop="False" Content="{TemplateBinding SecondaryButtonText}" IsEnabled="{TemplateBinding IsSecondaryButtonEnabled}"
+                                                Style="{TemplateBinding SecondaryButtonStyle}" ElementSoundMode="FocusOnly" HorizontalAlignment="Stretch" />
+                                        <Button x:Name="CloseButton" Grid.Column="5" IsTabStop="False" Content="{TemplateBinding CloseButtonText}"
+                                                Style="{TemplateBinding CloseButtonStyle}" ElementSoundMode="FocusOnly" HorizontalAlignment="Stretch" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ContentDialog" BasedOn="{StaticResource LunaContentDialogStyle}" />
+
+    <!-- ===================== Legacy aliases (pre-Luna markup); prefer Luna* keys ===================== -->
+    <Style x:Key="TqCard" TargetType="Border" BasedOn="{StaticResource LunaCardStyle}" />
+    <Style x:Key="TqPageTitle" TargetType="TextBlock" BasedOn="{StaticResource LunaPageTitleTextStyle}" />
+    <Style x:Key="TqSectionTitle" TargetType="TextBlock" BasedOn="{StaticResource LunaSectionTitleTextStyle}" />
+    <Style x:Key="TqMuted" TargetType="TextBlock" BasedOn="{StaticResource LunaMutedTextStyle}" />
+
+
+
+</ResourceDictionary>

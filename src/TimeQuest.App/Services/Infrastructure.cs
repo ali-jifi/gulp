@@ -69,7 +69,12 @@ public sealed class LocalSettings
     public bool CloseToTray { get; set; } = true;
     public bool LaunchAtStartup { get; set; }
     public bool NotificationsEnabled { get; set; } = true;
+    /// <summary>Appearance: false = Light (Luna), true = Dark.</summary>
+    public bool DarkMode { get; set; }
     public HashSet<string> OnboardedUsers { get; set; } = [];
+    public bool TaskPaneCollapsed { get; set; }
+    /// <summary>Last local date each daily/weekly prompt was shown, keyed "{userId}:sleep" / "{userId}:checkin".</summary>
+    public Dictionary<string, DateOnly> LastPrompts { get; set; } = [];
     public string InstallId { get; set; } = Guid.NewGuid().ToString("N");
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };

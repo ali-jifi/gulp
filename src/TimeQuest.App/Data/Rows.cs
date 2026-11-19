@@ -45,15 +45,19 @@ public abstract class BlockRowBase : BaseModel
     [Column("source_template_id", JsonIgnoreCondition.WhenWritingNull, ignoreOnUpdate: true)] public Guid? SourceTemplateId { get; set; }
     [Column("source_template_block_id", JsonIgnoreCondition.WhenWritingNull, ignoreOnUpdate: true)] public Guid? SourceTemplateBlockId { get; set; }
     [Column("active")] public bool Active { get; set; } = true;
+    /// <summary>Set only by respond-proposal; never written by the client (absent from coach_team_blocks).</summary>
+    [Column("source_proposal_id", JsonIgnoreCondition.WhenWritingNull, ignoreOnInsert: true, ignoreOnUpdate: true)] public Guid? SourceProposalId { get; set; }
 
     public ScheduleBlock ToModel() => new(Id, UserId, Title, DbEnum.Parse<Category>(Category), Weekday,
-        TimeOnly.Parse(StartTime, CultureInfo.InvariantCulture), DurationMin, Notes, AssignedBy, SourceTemplateId, Active, SourceTemplateBlockId);
+        TimeOnly.Parse(StartTime, CultureInfo.InvariantCulture), DurationMin, Notes, AssignedBy, SourceTemplateId, Active, SourceTemplateBlockId,
+        SourceProposalId);
 
     protected void CopyFrom(ScheduleBlock b)
     {
         Id = b.Id; UserId = b.UserId; Title = b.Title; Category = DbEnum.ToDb(b.Category); Weekday = b.Weekday;
         StartTime = b.StartTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture); DurationMin = b.DurationMin; Notes = b.Notes;
         AssignedBy = b.AssignedBy; SourceTemplateId = b.SourceTemplateId; SourceTemplateBlockId = b.SourceTemplateBlockId; Active = b.Active;
+        SourceProposalId = b.SourceProposalId;
     }
 }
 

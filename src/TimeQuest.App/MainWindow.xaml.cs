@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using TimeQuest.App.Services;
+using TimeQuest.App.Themes;
 using TimeQuest.App.ViewModels;
 using TimeQuest.App.Views;
 
@@ -23,17 +24,17 @@ public sealed partial class MainWindow : Window
     private bool _quitting;
     private bool _shown;
     private bool _reconnecting;
+    private bool _active = true;
     private int _ticks;
 
     public MainWindow(bool startHidden)
     {
         _startHidden = startHidden;
         InitializeComponent();
+        LunaTheme.Attach(RootGrid, App.Get<LocalSettings>().DarkMode);
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1360, 860));
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "TimeQuest.ico"));
-        var tb = AppWindow.TitleBar;
-        tb.BackgroundColor = tb.InactiveBackgroundColor = tb.ButtonBackgroundColor = tb.ButtonInactiveBackgroundColor = Windows.UI.Color.FromArgb(255, 0x0E, 0x0E, 0x0E);
-        tb.ForegroundColor = tb.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 0xF1, 0xEE, 0xE9);
+        SetUpTitleBar();
         AppWindow.Closing += OnClosing;
 
         var nav = App.Get<Navigator>();
@@ -240,6 +241,63 @@ public sealed partial class MainWindow : Window
         AppWindow.Hide();
         _shown = false;
     }
+
+    /// <summary>XP-style chrome: our own title bar and caption buttons replace the system ones; the left area stays draggable.</summary>
+    private void SetUpTitleBar()
+    {
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(TitleBarDragArea);
+        if (AppWindow.Presenter is OverlappedPresenter presenter) presenter.SetBorderAndTitleBar(true, false);
+        AppWindow.Changed += (_, e) =>
+        {
+            if (e.DidPresenterChange || e.DidSizeChange) UpdateMaximizeGlyph();
+        };
+        Activated += (_, e) =>
+        {
+            _active = e.WindowActivationState != WindowActivationState.Deactivated;
+            ApplyChrome();
+            // A window left open (or in the tray) overnight still gets the day's sleep prompt on the next open.
+            if (_active && ShellPage.Current is { } shell) _ = shell.CheckPromptsAsync();
+        };
+        LunaTheme.Changed += (_, _) => ApplyChrome();
+    }
+
+    /// <summary>Title bar and frame colors for the current theme and activation state.</summary>
+    private void ApplyChrome()
+    {
+        TitleBar.Background = LunaTheme.Brush(_active ? "LunaTitleBarBrush" : "LunaTitleBarInactiveBrush");
+        WindowFrame.BorderBrush = LunaTheme.Brush(_active ? "LunaWindowFrameBrush" : "LunaWindowFrameInactiveBrush");
+        CaptionButtons.Opacity = _active ? 1 : 0.7;
+        TitleText.Opacity = _active ? 1 : 0.85;
+    }
+
+    private void UpdateMaximizeGlyph()
+    {
+        var maximized = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized };
+        MaximizeGlyph.Visibility = maximized ? Visibility.Collapsed : Visibility.Visible;
+        RestoreGlyph.Visibility = maximized ? Visibility.Visible : Visibility.Collapsed;
+        var label = maximized ? "Restore" : "Maximize";
+        ToolTipService.SetToolTip(MaximizeButton, label);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(MaximizeButton, label);
+        // Keep the blue frame off-screen edges when maximized.
+        WindowFrame.BorderThickness = maximized ? new Thickness(0) : new Thickness(3, 0, 3, 3);
+    }
+
+    private void Minimize_Click(object sender, RoutedEventArgs e) => (AppWindow.Presenter as OverlappedPresenter)?.Minimize();
+
+    private void Maximize_Click(object sender, RoutedEventArgs e)
+    {
+        if (AppWindow.Presenter is not OverlappedPresenter p) return;
+        if (p.State == OverlappedPresenterState.Maximized) p.Restore();
+        else p.Maximize();
+    }
+
+    /// <summary>Posts WM_CLOSE so the close goes through AppWindow.Closing (close-to-tray) exactly like the system button.</summary>
+    private void Close_Click(object sender, RoutedEventArgs e) =>
+        PostMessage(WinRT.Interop.WindowNative.GetWindowHandle(this), 0x0010, IntPtr.Zero, IntPtr.Zero);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 
     private void CreateTray()
     {

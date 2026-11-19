@@ -3,19 +3,19 @@
     x:Class="TimeQuest.App.Views.SetupPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Background="{StaticResource TqBackgroundBrush}">
+    Background="{ThemeResource LunaWindowBrush}">
     <ScrollViewer>
         <StackPanel MaxWidth="720" Margin="48" Spacing="16" HorizontalAlignment="Center">
-            <TextBlock Text="TimeQuest setup" Style="{StaticResource TqPageTitle}" FontSize="32" />
-            <TextBlock Style="{StaticResource TqMuted}"
+            <TextBlock Text="TimeQuest setup" Style="{StaticResource LunaPageTitleTextStyle}" FontSize="32" />
+            <TextBlock Style="{StaticResource LunaMutedTextStyle}"
                        Text="TimeQuest needs your Supabase project's URL and anon key before you can sign in. Nothing is sent anywhere until this is configured." />
 
             <InfoBar x:Name="ErrorBar" IsOpen="False" Severity="Error" Title="Startup error" IsClosable="False" />
 
-            <Border Style="{StaticResource TqCard}">
+            <Border Style="{StaticResource LunaCardStyle}">
                 <StackPanel Spacing="12">
-                    <TextBlock Text="1. Create appsettings.local.json" Style="{StaticResource TqSectionTitle}" />
-                    <TextBlock Style="{StaticResource TqMuted}" Text="Copy appsettings.local.example.json and fill in the values from Supabase > Project Settings > API. Put the file in either location:" />
+                    <TextBlock Text="1. Create appsettings.local.json" Style="{StaticResource LunaSectionTitleTextStyle}" />
+                    <TextBlock Style="{StaticResource LunaMutedTextStyle}" Text="Copy appsettings.local.example.json and fill in the values from Supabase > Project Settings > API. Put the file in either location:" />
                     <TextBox x:Name="AppDirBox" IsReadOnly="True" FontFamily="Consolas" />
                     <TextBox x:Name="UserDirBox" IsReadOnly="True" FontFamily="Consolas" />
                     <TextBox IsReadOnly="True" FontFamily="Consolas" AcceptsReturn="True" TextWrapping="Wrap"
@@ -28,15 +28,15 @@
                 </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource TqCard}">
+            <Border Style="{StaticResource LunaCardStyle}">
                 <StackPanel Spacing="12">
-                    <TextBlock Text="2. Restart TimeQuest" Style="{StaticResource TqSectionTitle}" />
-                    <TextBlock Style="{StaticResource TqMuted}" Text="Configuration is read at startup. Optional: add PostHog:ApiKey to send pilot analytics." />
+                    <TextBlock Text="2. Restart TimeQuest" Style="{StaticResource LunaSectionTitleTextStyle}" />
+                    <TextBlock Style="{StaticResource LunaMutedTextStyle}" Text="Configuration is read at startup. Optional: add PostHog:ApiKey to send pilot analytics." />
                     <Button Content="Restart now" Style="{StaticResource AccentButtonStyle}" Click="Restart_Click" />
                 </StackPanel>
             </Border>
 
-            <TextBlock x:Name="LogPathText" Style="{StaticResource TqMuted}" FontSize="12" IsTextSelectionEnabled="True" />
+            <TextBlock x:Name="LogPathText" Style="{StaticResource LunaMutedTextStyle}" FontSize="12" IsTextSelectionEnabled="True" />
         </StackPanel>
     </ScrollViewer>
 </Page>

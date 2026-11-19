@@ -14,7 +14,7 @@ public sealed partial class OnboardingPage : Page
     {
         InitializeComponent();
         AvatarPicker.ItemsSource = Enumerable.Range(1, 6).ToList();
-        Vm.Finished += (_, _) => App.Get<Navigator>().ToRoot(typeof(ShellPage));
+        Vm.Finished += (_, route) => App.Get<Navigator>().ToRoot(typeof(ShellPage), route);
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)

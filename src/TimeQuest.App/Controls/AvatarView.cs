@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using TimeQuest.App.Themes;
 using Windows.Foundation;
 using Windows.UI;
 
@@ -34,13 +35,10 @@ public sealed class AvatarView : Grid
         Color.FromArgb(255, 0xC9, 0x7B, 0x2E), Color.FromArgb(255, 0x9C, 0x5E, 0x9A), Color.FromArgb(255, 0x6B, 0x6B, 0x6B),
     ];
 
-    private static readonly Color Cream = Color.FromArgb(255, 0xF1, 0xEE, 0xE9);
-    private static readonly Color Pink = Color.FromArgb(255, 0xF2, 0xC6, 0xF0);
-    private static readonly Color Accent = Color.FromArgb(255, 0xD0, 0x4A, 0x30);
-
     public AvatarView()
     {
         Loaded += (_, _) => Build();
+        ActualThemeChanged += (_, _) => Build();
     }
 
     private static void Changed(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((AvatarView)d).Build();
@@ -53,6 +51,9 @@ public sealed class AvatarView : Grid
         Height = s;
         var id = Math.Clamp(AvatarId, 1, 6);
         var cosmetics = ShowCosmetics;
+        var emblem = LunaTheme.Color("LunaAvatarEmblemColor");
+        var frame = LunaTheme.Color("LunaAvatarFrameColor");
+        var accent = LunaTheme.Color("LunaAvatarAccentColor");
 
         if (cosmetics && Level >= 4)
         {
@@ -60,24 +61,24 @@ public sealed class AvatarView : Grid
             Children.Add(new Polygon
             {
                 Points = Pts(s, (0.18, 0), (0.82, 0), (0.82, 1), (0.5, 0.86), (0.18, 1)),
-                Fill = new LinearGradientBrush(new GradientStopCollection { new() { Color = Accent, Offset = 0 }, new() { Color = Pink, Offset = 1 } }, 90),
+                Fill = new LinearGradientBrush(new GradientStopCollection { new() { Color = accent, Offset = 0 }, new() { Color = frame, Offset = 1 } }, 90),
                 Opacity = 0.55,
             });
         }
 
         var inset = s * 0.12;
         Children.Add(new Ellipse { Width = s - inset * 2, Height = s - inset * 2, Fill = new SolidColorBrush(Palette[id - 1]) });
-        Children.Add(new Polygon { Points = Emblem(id, s), Fill = new SolidColorBrush(Cream) });
+        Children.Add(new Polygon { Points = Emblem(id, s), Fill = new SolidColorBrush(emblem) });
 
         if (cosmetics && Level >= 2)
-            Children.Add(new Ellipse { Width = s - inset * 1.4, Height = s - inset * 1.4, Stroke = new SolidColorBrush(Pink), StrokeThickness = Math.Max(2, s * 0.05) });
+            Children.Add(new Ellipse { Width = s - inset * 1.4, Height = s - inset * 1.4, Stroke = new SolidColorBrush(frame), StrokeThickness = Math.Max(2, s * 0.05) });
 
         if (cosmetics && Level >= 6)
         {
             var b = s * 0.32;
             var badge = new Grid { Width = b, Height = b, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
-            badge.Children.Add(new Ellipse { Fill = new SolidColorBrush(Accent), Stroke = new SolidColorBrush(Cream), StrokeThickness = Math.Max(1, b * 0.08) });
-            badge.Children.Add(new Polygon { Points = Star(b, 0.3), Fill = new SolidColorBrush(Cream) });
+            badge.Children.Add(new Ellipse { Fill = new SolidColorBrush(accent), Stroke = new SolidColorBrush(emblem), StrokeThickness = Math.Max(1, b * 0.08) });
+            badge.Children.Add(new Polygon { Points = Star(b, 0.3), Fill = new SolidColorBrush(emblem) });
             Children.Add(badge);
         }
     }

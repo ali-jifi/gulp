@@ -2,65 +2,127 @@
 <Page
     x:Class="TimeQuest.App.Views.QuestDetailPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TimeQuest.App.Views"
+    xmlns:vm="using:TimeQuest.App.ViewModels">
     <ScrollViewer>
         <StackPanel MaxWidth="720" HorizontalAlignment="Left" Spacing="12">
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <Border Width="8" CornerRadius="4" Background="{x:Bind Vm.CategoryBrush, Mode=OneWay}" />
                 <StackPanel>
-                    <TextBlock Text="{x:Bind Vm.Title, Mode=OneWay}" Style="{StaticResource TqPageTitle}" Margin="0" />
-                    <TextBlock Style="{StaticResource TqMuted}">
+                    <TextBlock Text="{x:Bind Vm.Title, Mode=OneWay}" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
+                    <TextBlock Style="{StaticResource LunaMutedTextStyle}">
                         <Run Text="{x:Bind Vm.Category, Mode=OneWay}" /> <Run Text="·" /> <Run Text="{x:Bind Vm.WhenText, Mode=OneWay}" />
                     </TextBlock>
-                    <TextBlock Text="{x:Bind Vm.StatusText, Mode=OneWay}" Foreground="{StaticResource TqHighlightBrush}" />
+                    <TextBlock Text="{x:Bind Vm.StatusText, Mode=OneWay}" Foreground="{ThemeResource LunaBlueTextBrush}" />
                 </StackPanel>
             </StackPanel>
 
             <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Message="{x:Bind Vm.Error, Mode=OneWay}" />
             <InfoBar IsOpen="{x:Bind Vm.ResultText, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Success" Message="{x:Bind Vm.ResultText, Mode=OneWay}" />
 
-            <Border Style="{StaticResource TqCard}" Visibility="{x:Bind Vm.CoachNote, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
+            <!-- Post-quest rating: optional, inline under the XP result; editable later -->
+            <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.IsCompleted, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Spacing="10">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="How did it go?" Style="{StaticResource LunaSectionTitleTextStyle}" Margin="0" />
+                            <TextBlock Text="{x:Bind local:QuestDetailPage.RatingText(Vm.RatingSummary), Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{x:Bind local:QuestDetailPage.RateButtonText(Vm.RatingSummary), Mode=OneWay}" Command="{x:Bind Vm.OpenRatingCommand}"
+                                IsEnabled="{x:Bind Vm.CanRate, Mode=OneWay}" VerticalAlignment="Center"
+                                Visibility="{x:Bind Vm.IsRatingOpen, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
+                    </Grid>
+                    <TextBlock Text="Rating needs a connection." Style="{StaticResource LunaCaptionTextStyle}"
+                               Visibility="{x:Bind Vm.CanRate, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
+                    <StackPanel Spacing="10" Visibility="{x:Bind Vm.IsRatingOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                        <RadioButtons Header="Effort" MaxColumns="3" ItemsSource="{x:Bind vm:QuestDetailViewModel.EffortOptions}" SelectedIndex="{x:Bind Vm.EffortIndex, Mode=TwoWay}" />
+                        <RadioButtons Header="Energy (1 = drained, 5 = great)" MaxColumns="5" SelectedIndex="{x:Bind Vm.EnergyIndex, Mode=TwoWay}">
+                            <RadioButton Content="1" MinWidth="0" Margin="0,0,16,0" /><RadioButton Content="2" MinWidth="0" Margin="0,0,16,0" /><RadioButton Content="3" MinWidth="0" Margin="0,0,16,0" /><RadioButton Content="4" MinWidth="0" Margin="0,0,16,0" /><RadioButton Content="5" MinWidth="0" Margin="0,0,16,0" />
+                        </RadioButtons>
+                        <RadioButtons Header="Performance (1 = rough, 5 = great), optional" MaxColumns="5" SelectedIndex="{x:Bind Vm.PerformanceIndex, Mode=TwoWay}"
+                                      Visibility="{x:Bind Vm.ShowPerformance, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <RadioButton Content="1" MinWidth="0" Margin="0,0,16,0" /><RadioButton Content="2" MinWidth="0" Margin="0,0,16,0" /><RadioButton Content="3" MinWidth="0" Margin="0,0,16,0" /><RadioButton Content="4" MinWidth="0" Margin="0,0,16,0" /><RadioButton Content="5" MinWidth="0" Margin="0,0,16,0" />
+                        </RadioButtons>
+                        <TextBox Header="Note (optional)" Text="{x:Bind Vm.RatingNote, Mode=TwoWay}" MaxLength="500" PlaceholderText="Anything worth remembering?" />
+                        <InfoBar IsOpen="{x:Bind Vm.RatingError, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" IsClosable="False" Message="{x:Bind Vm.RatingError, Mode=OneWay}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Save rating" Command="{x:Bind Vm.SaveRatingCommand}" Style="{StaticResource AccentButtonStyle}" />
+                            <Button Content="Not now" Command="{x:Bind Vm.CloseRatingCommand}" />
+                            <ProgressRing IsActive="{x:Bind Vm.IsSavingRating, Mode=OneWay}" Width="20" Height="20" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+
+            <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.CoachNote, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
                 <StackPanel Spacing="4">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE72E;" FontSize="14" Foreground="{StaticResource TqHighlightBrush}" />
-                        <TextBlock Text="Coach note" FontWeight="SemiBold" Foreground="{StaticResource TqHighlightBrush}" />
+                        <FontIcon Glyph="&#xE72E;" FontSize="14" Foreground="{ThemeResource LunaBlueTextBrush}" />
+                        <TextBlock Text="Coach note" FontWeight="SemiBold" Foreground="{ThemeResource LunaBlueTextBrush}" />
                     </StackPanel>
                     <TextBlock Text="{x:Bind Vm.CoachNote, Mode=OneWay}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource TqCard}" Visibility="{x:Bind Vm.Notes, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
+            <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.Notes, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
                 <StackPanel Spacing="4">
                     <TextBlock Text="Notes" FontWeight="SemiBold" />
                     <TextBlock Text="{x:Bind Vm.Notes, Mode=OneWay}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource TqCard}">
+            <Border Style="{StaticResource LunaCardStyle}">
                 <Grid ColumnSpacing="24">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{x:Bind Vm.XpPreviewText, Mode=OneWay}" FontSize="36" FontWeight="Bold" Foreground="{StaticResource TqAccentBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{x:Bind Vm.XpPreviewText, Mode=OneWay}" FontSize="34" FontWeight="Bold" FontFamily="{StaticResource LunaTitleFontFamily}" Foreground="{ThemeResource LunaXpBrush}" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                        <TextBlock Text="{x:Bind Vm.XpBreakdownText, Mode=OneWay}" Style="{StaticResource TqMuted}" />
+                        <TextBlock Text="{x:Bind Vm.XpBreakdownText, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" />
                         <TextBlock Text="{x:Bind Vm.WindowText, Mode=OneWay}" TextWrapping="Wrap" />
-                        <TextBlock Text="{x:Bind Vm.BreaksText, Mode=OneWay}" Style="{StaticResource TqMuted}" FontSize="12"
+                        <TextBlock Text="{x:Bind Vm.BreaksText, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" FontSize="12"
                                    Visibility="{x:Bind Vm.BreaksText, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
                     </StackPanel>
                 </Grid>
             </Border>
 
+            <!-- Why this block (blocks created from an AI proposal) -->
+            <Border Style="{StaticResource LunaBalloonStyle}" Visibility="{x:Bind Vm.AiRationale, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
+                <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE82F;" FontSize="14" Foreground="{ThemeResource LunaIconGoldBrush}" />
+                        <TextBlock Text="Why this block" FontWeight="Bold" Foreground="{ThemeResource LunaTooltipTextBrush}" />
+                    </StackPanel>
+                    <TextBlock Text="{x:Bind Vm.AiRationale, Mode=OneWay}" Style="{StaticResource LunaBodyTextStyle}" Foreground="{ThemeResource LunaTooltipTextBrush}" />
+                    <ItemsControl ItemsSource="{x:Bind Vm.AiGuidelines, Mode=OneWay}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GuidelineItem">
+                                <StackPanel Spacing="1" Margin="12,4,0,0">
+                                    <TextBlock Text="{x:Bind Statement}" Style="{StaticResource LunaBodyTextStyle}" Foreground="{ThemeResource LunaTooltipTextBrush}" />
+                                    <TextBlock Text="{x:Bind Source}" Style="{StaticResource LunaCaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind Vm.IsScheduled, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
                 <Button Content="Start" Command="{x:Bind Vm.StartCommand}" MinWidth="100" />
-                <Button Content="Complete" Command="{x:Bind Vm.CompleteCommand}" Style="{StaticResource AccentButtonStyle}" MinWidth="120" />
+                <Button Content="Complete" Command="{x:Bind Vm.CompleteCommand}" Style="{StaticResource LunaStartButtonStyle}" MinWidth="120" />
                 <Button Content="Skip..." MinWidth="100">
                     <Button.Flyout>
                         <Flyout>
                             <StackPanel Spacing="8" Width="240">
                                 <TextBlock Text="Why are you skipping?" FontWeight="SemiBold" />
                                 <ComboBox ItemsSource="{x:Bind Vm.SkipReasons}" SelectedItem="{x:Bind Vm.SelectedSkipReason, Mode=TwoWay, Converter={StaticResource Identity}}" HorizontalAlignment="Stretch" />
-                                <TextBlock Text="Skipped quests give 0 XP and count against the day's streak threshold." Style="{StaticResource TqMuted}" FontSize="12" />
+                                <TextBlock Text="Skipped quests give 0 XP and count against the day's streak threshold." Style="{StaticResource LunaMutedTextStyle}" FontSize="12" />
                                 <Button Content="Skip quest" Command="{x:Bind Vm.SkipCommand}" HorizontalAlignment="Stretch" />
                             </StackPanel>
                         </Flyout>

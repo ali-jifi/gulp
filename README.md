@@ -23,20 +23,26 @@ supabase/                    Postgres, RLS, seed templates, Edge Functions (back
   - WinUI 3 (Windows App SDK) on .NET 10.
   - MVVM with CommunityToolkit.Mvvm, and Microsoft.Extensions.Hosting for dependency injection.
   - Supabase access sits behind service interfaces (auth, schedule, quests, teams, templates, profile).
-- **Screens:** sign in, onboarding, week view (home), quest detail, profile, team, template gallery.
+- **Screens:** sign in, onboarding, week view (home), quest detail, weekly review, AI proposal review, questionnaire, profile, team, template gallery.
 - **Week view:** a custom grid control with click-to-create, drag to move and drag to resize, snapping to 15 minutes.
   - Blocks are colored by category.
   - Overlap and screen-time warnings come from `ScheduleValidator`.
   - Coach-assigned blocks are locked.
+  - On narrow windows the grid keeps a minimum column width (scrolling sideways if needed), today's quests move below it, and the task pane can be collapsed.
+- **AI schedules:** onboarding offers a short questionnaire (game and goal, daily time, busy times, sleep, health, breaks) instead of a template; picking a template or starting blank still works.
+  - The proposed week is shown by day with each block's rationale and a "Why?" list of the guidelines it cites. Accept, regenerate, or fall back to templates.
+  - The Review page shows the week's completion, time, breaks, skips, ratings, sleep and check-in, with deltas and warnings (burnout risk first), and can ask for adaptive changes you accept one by one.
+  - Quest detail shows why an AI block exists. Answers are sent to the AI provider without name or email, and coaches can't see them.
+- **Tracking:** an optional rating after completing a quest (effort, energy, performance, note), a daily sleep prompt and a weekly check-in (fatigue, soreness, satisfaction). All are editable later.
 - **Reminders:** `ReminderPlanner` plans quest-start and break reminders for the next 48 hours, and they're scheduled as Windows toasts that fire with the app closed.
   - Toasts have Start and Snooze 10 min actions.
   - They're rebuilt on launch, after any edit, and on Realtime events (for example, when a coach changes the plan).
   - While the app is open, reminders also show as an in-app banner.
 - **Auth:** Supabase email/password, or Discord OAuth through the system browser with a loopback redirect (PKCE). The session is stored encrypted with DPAPI.
-- **Offline:** a SQLite cache (Microsoft.Data.Sqlite) keeps the week view and reminders working without a connection.
+- **Offline:** a SQLite cache (Microsoft.Data.Sqlite) keeps the week view and reminders working without a connection. AI, review and tracking features need the network and are disabled with a note while offline.
 - **Background:** a system tray icon (H.NotifyIcon) and optional launch at startup.
 - **Analytics:** pilot metrics go to PostHog when a key is configured; otherwise nothing is sent.
-- **TimeQuest.Core:** a dependency-free library of models and rules: leveling, XP preview, streaks, completion window, quest generation, break and reminder scheduling, schedule validation. It is unit tested with xUnit and reusable by a future mobile client.
+- **TimeQuest.Core:** a dependency-free library of models and rules: leveling, XP preview, streaks, completion window, quest generation, break and reminder scheduling, schedule validation, questionnaire validation, prompt timing, sleep times and proposal matching. It is unit tested with xUnit and reusable by a future mobile client.
 
 ## Backend (`supabase/`)
 

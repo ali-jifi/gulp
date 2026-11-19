@@ -43,6 +43,18 @@ public sealed partial class ProfileViewModel(IProfileService profiles, AppState 
         set { settings.CloseToTray = value; settings.Save(); }
     }
 
+    /// <summary>0 = Light, 1 = Dark; saved locally and applied immediately.</summary>
+    public int AppearanceIndex
+    {
+        get => settings.DarkMode ? 1 : 0;
+        set
+        {
+            settings.DarkMode = value == 1;
+            settings.Save();
+            Themes.LunaTheme.Apply(settings.DarkMode);
+        }
+    }
+
     public bool LaunchAtStartup
     {
         get => StartupRegistration.IsEnabled();

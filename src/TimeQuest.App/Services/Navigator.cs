@@ -3,6 +3,9 @@ using Microsoft.UI.Xaml.Media.Animation;
 
 namespace TimeQuest.App.Services;
 
+/// <summary>Shell navigation parameter: the content page to open first, with its own parameter.</summary>
+public sealed record ShellRoute(Type Page, object? Parameter = null);
+
 /// <summary>Root frame (setup/auth/onboarding/shell) and the shell's content frame.</summary>
 public sealed class Navigator
 {

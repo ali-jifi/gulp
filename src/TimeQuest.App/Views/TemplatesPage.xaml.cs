@@ -32,7 +32,7 @@ public sealed partial class TemplatesPage : Page
             PrimaryButtonText = "Apply",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Primary,
-            RequestedTheme = ElementTheme.Dark,
+            RequestedTheme = ActualTheme, // popups don't inherit the root's theme
         };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary) await Vm.ApplyAsync(card, replace.IsChecked == true);
     }
@@ -58,7 +58,7 @@ public sealed partial class TemplatesPage : Page
             PrimaryButtonText = "Assign",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Primary,
-            RequestedTheme = ElementTheme.Dark,
+            RequestedTheme = ActualTheme, // popups don't inherit the root's theme
         };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary && target.SelectedItem is AssignTarget t)
             await Vm.AssignAsync(card, t, replace.IsChecked == true);

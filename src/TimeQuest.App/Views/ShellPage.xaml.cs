@@ -1,8 +1,10 @@
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimeQuest.App.Services;
 using TimeQuest.App.ViewModels;
+using TimeQuest.Core.Rules;
 
 namespace TimeQuest.App.Views;
 
@@ -11,7 +13,6 @@ public sealed partial class ShellPage : Page
     private readonly Navigator _nav = App.Get<Navigator>();
     private readonly ReminderService _reminders = App.Get<ReminderService>();
     private PlannedReminder? _banner;
-    private bool _syncingSelection;
 
     public static ShellPage? Current { get; private set; }
     public AppState State { get; } = App.Get<AppState>();
@@ -19,10 +20,17 @@ public sealed partial class ShellPage : Page
     private static readonly Dictionary<string, Type> Pages = new()
     {
         ["Week"] = typeof(WeekPage),
+        ["Review"] = typeof(ReviewPage),
         ["Team"] = typeof(TeamPage),
         ["Templates"] = typeof(TemplatesPage),
         ["Profile"] = typeof(ProfilePage),
     };
+
+    private const double PaneWidth = 176;
+    private readonly LocalSettings _settings = App.Get<LocalSettings>();
+    private bool _checkingPrompts;
+    private DateOnly _sleepDate;
+    private DateOnly _checkinWeek;
 
     public ShellPage()
     {
@@ -30,12 +38,114 @@ public sealed partial class ShellPage : Page
         _nav.Content = ContentFrame;
         _nav.ContentNavigated += (_, page) => SyncSelection(page);
         Current = this;
+        ApplyPane();
     }
 
-    protected override void OnNavigatedTo(NavigationEventArgs e)
+    protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
-        _nav.To(e.Parameter as Type ?? typeof(WeekPage));
+        if (e.Parameter is ShellRoute route) _nav.To(route.Page, route.Parameter);
+        else _nav.To(e.Parameter as Type ?? typeof(WeekPage));
         RefreshMissed();
+        await CheckPromptsAsync();
+    }
+
+    private void PaneToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.TaskPaneCollapsed = !_settings.TaskPaneCollapsed;
+        _settings.Save();
+        ApplyPane();
+    }
+
+    private void ApplyPane()
+    {
+        var collapsed = _settings.TaskPaneCollapsed;
+        PaneColumn.Width = new GridLength(collapsed ? 0 : PaneWidth);
+        TaskPane.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        PaneGlyph.Glyph = collapsed ? "" : "";
+        ToolTipService.SetToolTip(PaneToggle, collapsed ? "Show the task pane" : "Hide the task pane");
+    }
+
+    /// <summary>
+    /// First open of a local day: sleep log prompt; first open of a week: check-in about the week that ended. Each is shown at
+    /// most once (remembered per user on this device) and skipped when already logged, offline, or without a schedule.
+    /// </summary>
+    public async Task CheckPromptsAsync()
+    {
+        if (_checkingPrompts || State.Profile is not { } profile || State.IsOffline) return;
+        var today = TimeZones.LocalDate(DateTimeOffset.UtcNow, State.TimeZone);
+        var sleepKey = $"{profile.Id}:sleep";
+        var checkinKey = $"{profile.Id}:checkin";
+        var wantSleep = PromptSchedule.ShouldPromptSleep(today, LastPrompt(sleepKey));
+        var wantCheckin = PromptSchedule.ShouldPromptCheckin(today, LastPrompt(checkinKey));
+        if (!wantSleep && !wantCheckin) return;
+
+        _checkingPrompts = true;
+        try
+        {
+            if ((await App.Get<IScheduleService>().GetBlocksAsync()).Count == 0 || State.IsOffline) return;
+            var tracking = App.Get<ITrackingService>();
+            if (wantSleep)
+            {
+                MarkPrompted(sleepKey, today);
+                if (await tracking.GetSleepLogAsync(today) is null)
+                {
+                    _sleepDate = today;
+                    Open(SleepBar);
+                }
+            }
+            if (wantCheckin)
+            {
+                MarkPrompted(checkinKey, today);
+                var week = PromptSchedule.CheckinWeekFor(today);
+                var range = WeekMath.WeekOf(week, State.TimeZone);
+                // Only ask about a week the user actually had quests in.
+                var hadQuests = (await App.Get<IQuestService>().GetQuestsAsync(range.Start, range.End)).Count > 0;
+                if (hadQuests && await tracking.GetCheckinAsync(week) is null)
+                {
+                    _checkinWeek = week;
+                    Open(CheckinBar);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Checking daily prompts failed", ex);
+        }
+        finally
+        {
+            _checkingPrompts = false;
+        }
+    }
+
+    private static void Open(InfoBar bar)
+    {
+        bar.Visibility = Visibility.Visible;
+        bar.IsOpen = true;
+    }
+
+    // Closed prompt bars are collapsed so they don't add StackPanel spacing above the page.
+    private void PromptBar_Closed(InfoBar sender, InfoBarClosedEventArgs args) => sender.Visibility = Visibility.Collapsed;
+
+    private DateOnly? LastPrompt(string key) => _settings.LastPrompts.TryGetValue(key, out var d) ? d : null;
+
+    private void MarkPrompted(string key, DateOnly date)
+    {
+        _settings.LastPrompts[key] = date;
+        _settings.Save();
+    }
+
+    private async void LogSleep_Click(object sender, RoutedEventArgs e)
+    {
+        SleepBar.IsOpen = false;
+        SleepBar.Visibility = Visibility.Collapsed;
+        if (await TrackingDialogs.SleepAsync(this, _sleepDate)) ShowMessage("Sleep logged", "Thanks! You can edit it on the Review page.", InfoBarSeverity.Success);
+    }
+
+    private async void Checkin_Click(object sender, RoutedEventArgs e)
+    {
+        CheckinBar.IsOpen = false;
+        CheckinBar.Visibility = Visibility.Collapsed;
+        if (await TrackingDialogs.CheckinAsync(this, _checkinWeek)) ShowMessage("Check-in saved", "It's part of your weekly review now.", InfoBarSeverity.Success);
     }
 
     public void ShowReminder(PlannedReminder r)
@@ -89,26 +199,19 @@ public sealed partial class ShellPage : Page
     private async void MissedDismiss_Click(object sender, RoutedEventArgs e) =>
         await App.Window.PerformReminderActionAsync(ReminderAction.Dismiss, (PlannedReminder)((FrameworkElement)sender).Tag, null);
 
-    private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    private void NavLink_Click(object sender, RoutedEventArgs e)
     {
-        if (_syncingSelection) return;
-        if (args.SelectedItem is NavigationViewItem { Tag: string tag } && Pages.TryGetValue(tag, out var page)) _nav.To(page);
+        if (sender is FrameworkElement { Tag: string tag } && Pages.TryGetValue(tag, out var page)) _nav.To(page);
     }
 
-    private void Nav_BackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args) => _nav.GoBack();
+    private void Back_Click(object sender, RoutedEventArgs e) => _nav.GoBack();
 
+    /// <summary>Bolds the task-pane link of the current page (pages without a link keep the previous one).</summary>
     private void SyncSelection(Type page)
     {
         var tag = Pages.FirstOrDefault(p => p.Value == page).Key;
-        _syncingSelection = true;
-        Nav.SelectedItem = tag switch
-        {
-            "Week" => WeekItem,
-            "Team" => TeamItem,
-            "Templates" => TemplatesItem,
-            "Profile" => ProfileItem,
-            _ => Nav.SelectedItem,
-        };
-        _syncingSelection = false;
+        if (tag is null) return;
+        foreach (var link in new[] { WeekLink, ReviewLink, TeamLink, TemplatesLink, ProfileLink })
+            link.FontWeight = (string)link.Tag == tag ? FontWeights.Bold : FontWeights.Normal;
     }
 }

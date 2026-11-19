@@ -24,6 +24,42 @@ public sealed partial class WeekPage : Page
             await Vm.SaveAsync(block, isNew: false);
             Render();
         };
+        SizeChanged += (_, e) =>
+        {
+            ApplyLayout(e.NewSize.Width);
+            if (_narrow == true) FitCalendar(e.NewSize.Height);
+        };
+    }
+
+    /// <summary>Narrow layout: the calendar fills the visible height; today's quests are one scroll below.</summary>
+    private void FitCalendar(double pageHeight)
+    {
+        if (!Calendar.IsLoaded) return;
+        CalendarRow.Height = new GridLength(Math.Max(360, pageHeight - Calendar.TransformToVisual(Layout).TransformPoint(default).Y - 8));
+    }
+
+    private const double NarrowWidth = 980;
+    private bool? _narrow;
+
+    /// <summary>
+    /// Narrow pages (e.g. 1360x860 at 150%) give the calendar the full width and move today's quests below it; the page
+    /// then scrolls and the calendar keeps a fixed height.
+    /// </summary>
+    private void ApplyLayout(double width)
+    {
+        var narrow = width < NarrowWidth;
+        if (_narrow == narrow) return;
+        _narrow = narrow;
+        SideColumn.Width = new GridLength(narrow ? 0 : 260);
+        Layout.ColumnSpacing = narrow ? 0 : 16;
+        CalendarRow.Height = narrow ? new GridLength(Math.Max(360, ActualHeight - 120)) : new GridLength(1, GridUnitType.Star);
+        Grid.SetColumn(SidePanel, narrow ? 0 : 1);
+        Grid.SetRow(SidePanel, narrow ? 3 : 1);
+        Grid.SetRowSpan(SidePanel, narrow ? 1 : 2);
+        SidePanel.Margin = new Thickness(0, narrow ? 4 : 0, 0, 0);
+        SidePanel.VerticalScrollBarVisibility = narrow ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+        PageScroll.VerticalScrollMode = narrow ? ScrollMode.Enabled : ScrollMode.Disabled;
+        PageScroll.VerticalScrollBarVisibility = narrow ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)
@@ -56,6 +92,8 @@ public sealed partial class WeekPage : Page
     }
 
     private void Templates_Click(object sender, RoutedEventArgs e) => App.Get<Navigator>().To(typeof(TemplatesPage));
+
+    private void Questionnaire_Click(object sender, RoutedEventArgs e) => App.Get<Navigator>().To(typeof(QuestionnairePage));
 
     private async Task EditAsync(ScheduleBlock block, bool isNew)
     {
@@ -105,12 +143,12 @@ public sealed partial class WeekPage : Page
                 SecondaryButtonText = quest is not null ? "Open quest" : "",
                 CloseButtonText = locked ? "Close" : "Cancel",
                 DefaultButton = ContentDialogButton.Primary,
-                RequestedTheme = ElementTheme.Dark,
+                RequestedTheme = ActualTheme, // popups don't inherit the root's theme
             };
             var deleteRequested = false;
             if (!isNew && !locked)
             {
-                var delete = new Button { Content = "Delete block", Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TqAccentBrush"] };
+                var delete = new Button { Content = "Delete block", Foreground = Themes.LunaTheme.Brush("LunaDangerBrush") };
                 delete.Click += (_, _) => { deleteRequested = true; dialog.Hide(); };
                 panel.Children.Add(delete);
             }

@@ -38,12 +38,13 @@ public sealed record QuestJson(
 
 public sealed record BlockJson(
     Guid Id, Guid UserId, string Title, string Category, int Weekday, string StartTime, int DurationMin, string? Notes,
-    Guid? AssignedBy, Guid? SourceTemplateId, Guid? SourceTemplateBlockId, bool Active)
+    Guid? AssignedBy, Guid? SourceTemplateId, Guid? SourceTemplateBlockId, bool Active, Guid? SourceProposalId = null)
 {
     public ScheduleBlock ToModel() => new BlockRow
     {
         Id = Id, UserId = UserId, Title = Title, Category = Category, Weekday = Weekday, StartTime = StartTime, DurationMin = DurationMin,
         Notes = Notes, AssignedBy = AssignedBy, SourceTemplateId = SourceTemplateId, SourceTemplateBlockId = SourceTemplateBlockId, Active = Active,
+        SourceProposalId = SourceProposalId,
     }.ToModel();
 }
 

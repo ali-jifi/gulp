@@ -109,11 +109,17 @@ public sealed class DpapiSessionStore : IGotrueSessionPersistence<Session>
 /// </summary>
 public sealed class EdgeFunctions(SupabaseProvider supabase, HttpClient http)
 {
-    public Task<T> PostAsync<T>(string name, object body) => SendAsync<T>(HttpMethod.Post, name, body);
+    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(20);
 
-    public Task<T> GetAsync<T>(string name) => SendAsync<T>(HttpMethod.Get, name, null);
+    /// <summary>AI generation (generate-schedule, propose-adaptation) can take about a minute.</summary>
+    public static readonly TimeSpan AiTimeout = TimeSpan.FromSeconds(120);
 
-    private async Task<T> SendAsync<T>(HttpMethod method, string name, object? body)
+    public Task<T> PostAsync<T>(string name, object body, TimeSpan? timeout = null) => SendAsync<T>(HttpMethod.Post, name, body, timeout);
+
+    /// <param name="name">Function name, optionally with a query string ("weekly-review?week_start=...").</param>
+    public Task<T> GetAsync<T>(string name) => SendAsync<T>(HttpMethod.Get, name, null, null);
+
+    private async Task<T> SendAsync<T>(HttpMethod method, string name, object? body, TimeSpan? timeout)
     {
         var token = await supabase.AccessTokenAsync();
         using var req = new HttpRequestMessage(method, $"{supabase.Config.SupabaseUrl}/functions/v1/{name}");
@@ -122,9 +128,16 @@ public sealed class EdgeFunctions(SupabaseProvider supabase, HttpClient http)
         if (body is not null) req.Content = JsonContent.Create(body, body.GetType(), options: ApiJson.Options);
 
         HttpResponseMessage res;
+        using var cts = new CancellationTokenSource(timeout ?? DefaultTimeout);
         try
         {
-            res = await http.SendAsync(req);
+            res = await http.SendAsync(req, cts.Token);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested && timeout is not null)
+        {
+            // A slow AI call is not a lost connection: report it without switching the app offline.
+            Log.Info($"{name}: timed out after {timeout}");
+            throw new ApiException(504, "timeout", "The request took too long.");
         }
         catch (HttpRequestException ex)
         {

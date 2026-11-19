@@ -24,10 +24,11 @@ public sealed partial class TeamPage : Page
     {
         GridHeader.Children.Clear();
         GridHeader.ColumnDefinitions.Clear();
+        var style = (Style)Application.Current.Resources["LunaHeaderRowTextStyle"];
         var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(176, 0, 0, 0) };
-        foreach (var d in Vm.DayHeaders) panel.Children.Add(new TextBlock { Text = d, Width = 72, TextAlignment = TextAlignment.Center, FontSize = 12 });
-        panel.Children.Add(new TextBlock { Text = "Week", Width = 70, Margin = new Thickness(4, 0, 0, 0), FontSize = 12 });
-        panel.Children.Add(new TextBlock { Text = "Streak", Width = 60, FontSize = 12 });
+        foreach (var d in Vm.DayHeaders) panel.Children.Add(new TextBlock { Text = d, Width = 56, TextAlignment = TextAlignment.Center, Style = style });
+        panel.Children.Add(new TextBlock { Text = "Week", Width = 70, Margin = new Thickness(4, 0, 0, 0), Style = style });
+        panel.Children.Add(new TextBlock { Text = "Streak", Width = 60, Style = style });
         GridHeader.Children.Add(panel);
     }
 
@@ -70,7 +71,7 @@ public sealed partial class TeamPage : Page
             PrimaryButtonText = "Save",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Primary,
-            RequestedTheme = ElementTheme.Dark,
+            RequestedTheme = ActualTheme, // popups don't inherit the root's theme
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
 

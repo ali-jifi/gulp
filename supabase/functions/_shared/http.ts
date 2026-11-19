@@ -39,6 +39,8 @@ export function serve(method: "GET" | "POST", handler: (req: Request) => Promise
 // Maps Postgres/PostgREST errors (including the TQxxx codes raised by our SQL functions).
 export function dbError(error: { code?: string; message: string }): HttpError {
   switch (error.code) {
+    case "TQ400":
+      return new HttpError(400, "invalid_request", error.message);
     case "TQ404":
       return new HttpError(404, "not_found", error.message);
     case "TQ409":

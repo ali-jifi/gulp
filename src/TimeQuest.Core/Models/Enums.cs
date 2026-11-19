@@ -10,6 +10,9 @@ public enum XpKind { Quest, BalanceBonus, StreakBonus, Break }
 
 public enum UserRole { Athlete, Coach }
 
+/// <summary>quest_feedback.effort (too_easy, just_right, too_hard).</summary>
+public enum EffortRating { TooEasy, JustRight, TooHard }
+
 public static class CategoryExtensions
 {
     /// <summary>Game and Mechanics: continuous play that triggers health breaks.</summary>

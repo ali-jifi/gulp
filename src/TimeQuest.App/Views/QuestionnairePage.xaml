@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TimeQuest.App.Views.QuestionnairePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TimeQuest.App.Views">
+    <ScrollViewer>
+        <StackPanel Spacing="12" MaxWidth="760" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="Training questionnaire" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
+                <ProgressRing x:Name="Ring" Width="24" Height="24" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource LunaMutedTextStyle}"
+                       Text="Update your answers and TimeQuest will suggest a new week. Nothing changes until you accept it." />
+            <InfoBar x:Name="OfflineBar" Severity="Warning" IsClosable="False" Title="You're offline"
+                     Message="Building a schedule needs a connection. You can review your answers, but submitting is disabled." />
+            <InfoBar x:Name="ErrorBar" Severity="Error" IsClosable="True" Title="Check your answers" />
+            <Border Style="{StaticResource LunaCardStyle}" Padding="20,12,20,20">
+                <local:QuestionnaireView x:Name="Form" Section="-1" />
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="SubmitButton" Content="Build my schedule" Style="{StaticResource LunaStartButtonStyle}" Click="Submit_Click" MinWidth="150" />
+                <Button Content="Cancel" Click="Cancel_Click" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

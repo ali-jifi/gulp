@@ -20,6 +20,14 @@ public static class AnalyticsEvents
     public const string BreakAcked = "break_acked";
     public const string TemplateAssigned = "template_assigned";
     public const string TeamGridOpened = "team_grid_opened";
+    public const string QuestionnaireCompleted = "questionnaire_completed";
+    public const string ScheduleGenerated = "schedule_generated";
+    public const string ProposalAccepted = "proposal_accepted";
+    public const string ProposalRejected = "proposal_rejected";
+    public const string QuestRated = "quest_rated";
+    public const string SleepLogged = "sleep_logged";
+    public const string CheckinSubmitted = "checkin_submitted";
+    public const string ReviewOpened = "review_opened";
 }
 
 /// <summary>PostHog HTTP capture API; a no-op without an API key. Fire-and-forget, never throws.</summary>

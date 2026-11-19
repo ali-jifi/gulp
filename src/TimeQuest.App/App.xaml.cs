@@ -82,7 +82,8 @@ public partial class App : Application
         var s = builder.Services;
         s.AddSingleton(AppConfig.From(builder.Configuration));
         s.AddSingleton(LocalSettings.Load());
-        s.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(20) });
+        // Edge Functions set their own per-request timeout (20 s, or longer for AI generation).
+        s.AddSingleton(new HttpClient { Timeout = EdgeFunctions.AiTimeout + TimeSpan.FromSeconds(10) });
         s.AddSingleton<LocalCache>(_ => new LocalCache());
         s.AddSingleton<DpapiSessionStore>();
         s.AddSingleton<SupabaseProvider>();
@@ -93,6 +94,8 @@ public partial class App : Application
         s.AddSingleton<IQuestService, QuestService>();
         s.AddSingleton<ITeamService, TeamService>();
         s.AddSingleton<ITemplateService, TemplateService>();
+        s.AddSingleton<IAiScheduleService, AiScheduleService>();
+        s.AddSingleton<ITrackingService, TrackingService>();
         s.AddSingleton<IAnalytics, PostHogAnalytics>();
         s.AddSingleton<ReminderService>();
         s.AddSingleton<RealtimeSync>();
@@ -105,6 +108,8 @@ public partial class App : Application
         s.AddTransient<ProfileViewModel>();
         s.AddTransient<TeamViewModel>();
         s.AddTransient<TemplatesViewModel>();
+        s.AddTransient<ProposalViewModel>();
+        s.AddTransient<ReviewViewModel>();
         return builder.Build().Services;
     }
 

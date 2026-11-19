@@ -4,8 +4,60 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="TimeQuest">
-    <Grid x:Name="RootGrid" Background="{StaticResource TqBackgroundBrush}" RequestedTheme="Dark">
-        <Frame x:Name="RootFrame" />
-        <ProgressRing x:Name="StartupRing" IsActive="True" Width="48" Height="48" />
+    <Grid x:Name="RootGrid" Background="{ThemeResource LunaWindowBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- XP title bar: drag area on the left, custom caption buttons on the right. -->
+        <Grid x:Name="TitleBar" Height="30" Background="{ThemeResource LunaTitleBarBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid x:Name="TitleBarDragArea" Background="Transparent" Padding="8,0,0,0" ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Image Source="ms-appx:///Assets/Square44x44Logo.png" Width="16" Height="16" VerticalAlignment="Center" />
+                <Grid Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="TimeQuest" FontFamily="{StaticResource LunaTitleFontFamily}" FontSize="13" FontWeight="Bold"
+                               Foreground="{ThemeResource LunaTitleShadowBrush}" Margin="1,1,0,0" Opacity="0.75" IsHitTestVisible="False" />
+                    <TextBlock x:Name="TitleText" Text="TimeQuest" FontFamily="{StaticResource LunaTitleFontFamily}" FontSize="13" FontWeight="Bold"
+                               Foreground="{ThemeResource LunaTitleTextBrush}" IsHitTestVisible="False" />
+                </Grid>
+            </Grid>
+            <StackPanel x:Name="CaptionButtons" Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,6,0" VerticalAlignment="Center">
+                <Button Style="{StaticResource LunaCaptionButtonStyle}" Click="Minimize_Click"
+                        ToolTipService.ToolTip="Minimize" AutomationProperties.Name="Minimize">
+                    <Rectangle Width="7" Height="3" Fill="{ThemeResource LunaOnAccentTextBrush}" Margin="0,7,4,0" />
+                </Button>
+                <Button x:Name="MaximizeButton" Style="{StaticResource LunaCaptionButtonStyle}" Click="Maximize_Click"
+                        ToolTipService.ToolTip="Maximize" AutomationProperties.Name="Maximize">
+                    <Grid Width="11" Height="11">
+                        <Border x:Name="MaximizeGlyph" BorderBrush="{ThemeResource LunaOnAccentTextBrush}" BorderThickness="1,3,1,1" />
+                        <Grid x:Name="RestoreGlyph" Visibility="Collapsed">
+                            <Border Width="7" Height="7" BorderBrush="{ThemeResource LunaOnAccentTextBrush}" BorderThickness="1,2,1,1" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                            <Border Width="7" Height="7" BorderBrush="{ThemeResource LunaOnAccentTextBrush}" BorderThickness="1,2,1,1" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                    Background="{ThemeResource LunaCaptionButtonBrush}" />
+                        </Grid>
+                    </Grid>
+                </Button>
+                <Button Style="{StaticResource LunaCaptionCloseButtonStyle}" Click="Close_Click"
+                        ToolTipService.ToolTip="Close" AutomationProperties.Name="Close">
+                    <Path Data="M0,0 L9,9 M9,0 L0,9" Stroke="{ThemeResource LunaOnAccentTextBrush}" StrokeThickness="2" Width="9" Height="9" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Window body inside the blue XP frame. -->
+        <Border x:Name="WindowFrame" Grid.Row="1" BorderBrush="{ThemeResource LunaWindowFrameBrush}" BorderThickness="3,0,3,3">
+            <Grid>
+                <Frame x:Name="RootFrame" FontFamily="{StaticResource LunaFontFamily}" FontSize="12" Foreground="{ThemeResource LunaTextBrush}" />
+                <ProgressRing x:Name="StartupRing" IsActive="True" Width="48" Height="48" />
+            </Grid>
+        </Border>
     </Grid>
 </Window>

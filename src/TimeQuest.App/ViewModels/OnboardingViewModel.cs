@@ -9,27 +9,39 @@ using Windows.UI.Notifications;
 
 namespace TimeQuest.App.ViewModels;
 
-/// <summary>First-run flow: you (role, avatar) → plan (template / blank, or create team) → breaks and reminders → device.</summary>
+public enum PlanChoice { Ai, Template, Blank }
+
+/// <summary>
+/// First-run flow: you (role, avatar) → plan (AI questionnaire / template / blank, or create team) → [questionnaire pages]
+/// → breaks and reminders → device. With the questionnaire, finishing opens the AI proposal review.
+/// </summary>
 public sealed partial class OnboardingViewModel(
     IProfileService profiles, ITemplateService templates, ITeamService teams, AppState state, LocalSettings settings, IAnalytics analytics)
     : ObservableObject
 {
-    public const int StepCount = 4;
+    private const string You = "you", Plan = "plan", Breaks = "breaks", Device = "device";
+    private static readonly string[] QuestionSteps = ["q0", "q1", "q2", "q3"];
 
     public ObservableCollection<TemplateCard> Templates { get; } = [];
+    public QuestionnaireViewModel Questionnaire { get; } = new();
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsStep0), nameof(IsStep1), nameof(IsStep2), nameof(IsStep3), nameof(NextText), nameof(StepText))]
+    [NotifyPropertyChangedFor(nameof(StepKey), nameof(IsYouStep), nameof(IsPlanStep), nameof(IsBreaksStep), nameof(IsDeviceStep),
+        nameof(QuestionSection), nameof(NextText), nameof(StepText))]
     [NotifyCanExecuteChangedFor(nameof(BackCommand))]
     public partial int Step { get; set; }
 
     [ObservableProperty] public partial string DisplayName { get; set; } = "";
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsCoach), nameof(IsAthlete))]
+    [NotifyPropertyChangedFor(nameof(IsCoach), nameof(IsAthlete), nameof(BlankText))]
     public partial int RoleIndex { get; set; }
     [ObservableProperty] public partial int AvatarBase { get; set; } = 1;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UseAi), nameof(UseTemplate), nameof(StepText), nameof(NextText))]
+    public partial int PlanIndex { get; set; }
+
     [ObservableProperty] public partial TemplateCard? SelectedTemplate { get; set; }
-    [ObservableProperty] public partial bool StartBlank { get; set; }
     [ObservableProperty] public partial string TeamName { get; set; } = "";
     [ObservableProperty] public partial double BreakEveryMin { get; set; } = Defaults.BreakEveryMin;
     [ObservableProperty] public partial double BreakLenMin { get; set; } = Defaults.BreakLenMin;
@@ -48,14 +60,31 @@ public sealed partial class OnboardingViewModel(
     public string TimeZone { get; } = TimeZones.LocalIanaId();
     public bool IsCoach => RoleIndex == 1;
     public bool IsAthlete => RoleIndex == 0;
-    public bool IsStep0 => Step == 0;
-    public bool IsStep1 => Step == 1;
-    public bool IsStep2 => Step == 2;
-    public bool IsStep3 => Step == 3;
-    public string NextText => Step == StepCount - 1 ? "Let's go" : "Next";
-    public string StepText => $"Step {Step + 1} of {StepCount}";
+    public PlanChoice Choice => (PlanChoice)Math.Clamp(PlanIndex, 0, 2);
+    public bool UseAi => Choice == PlanChoice.Ai;
+    public bool UseTemplate => Choice == PlanChoice.Template;
+    public string BlankText => IsCoach ? "No personal schedule for now (coach only)" : "Start blank - I'll add my own blocks";
+    public bool IsOffline => state.IsOffline;
 
-    public event EventHandler? Finished;
+    private IReadOnlyList<string> Steps => UseAi ? [You, Plan, .. QuestionSteps, Breaks, Device] : [You, Plan, Breaks, Device];
+    public string StepKey => Steps[Math.Clamp(Step, 0, Steps.Count - 1)];
+    public bool IsYouStep => StepKey == You;
+    public bool IsPlanStep => StepKey == Plan;
+    public bool IsBreaksStep => StepKey == Breaks;
+    public bool IsDeviceStep => StepKey == Device;
+    /// <summary>Questionnaire page for the current step, or -2 (hidden).</summary>
+    public int QuestionSection => Array.IndexOf(QuestionSteps, StepKey) is var i and >= 0 ? i : -2;
+    public string NextText => Step < Steps.Count - 1 ? "Next" : UseAi ? "Build my schedule" : "Let's go";
+    public string StepText => $"Step {Step + 1} of {Steps.Count}";
+
+    /// <summary>Raised when done; the argument is the shell route to open (null = week view).</summary>
+    public event EventHandler<object?>? Finished;
+
+    partial void OnRoleIndexChanged(int value)
+    {
+        // Coaches may keep a personal schedule (spec), but most won't: default them to "none".
+        PlanIndex = value == 1 ? (int)PlanChoice.Blank : (int)PlanChoice.Ai;
+    }
 
     public async Task LoadAsync()
     {
@@ -70,6 +99,7 @@ public sealed partial class OnboardingViewModel(
             ReminderLeadMin = p.ReminderLeadMin;
             DailyScreenCapMin = p.DailyScreenCapMin;
         }
+        PlanIndex = IsCoach ? (int)PlanChoice.Blank : (int)PlanChoice.Ai;
         CheckNotifications();
         try
         {
@@ -109,25 +139,20 @@ public sealed partial class OnboardingViewModel(
     }
 
     [RelayCommand(CanExecute = nameof(CanGoBack))]
-    private void Back() => Step--;
+    private void Back()
+    {
+        Error = null;
+        Step--;
+    }
 
     private bool CanGoBack() => Step > 0;
 
     [RelayCommand(CanExecute = nameof(CanGoNext))]
     private async Task NextAsync()
     {
-        Error = null;
-        if (Step == 0 && string.IsNullOrWhiteSpace(DisplayName))
-        {
-            Error = "Pick a display name.";
-            return;
-        }
-        if (Step == 1 && IsAthlete && SelectedTemplate is null && !StartBlank)
-        {
-            Error = "Pick a template or choose to start blank.";
-            return;
-        }
-        if (Step < StepCount - 1)
+        Error = StepProblem();
+        if (Error is not null) return;
+        if (Step < Steps.Count - 1)
         {
             Step++;
             return;
@@ -137,12 +162,33 @@ public sealed partial class OnboardingViewModel(
 
     private bool CanGoNext() => !IsBusy;
 
+    private string? StepProblem()
+    {
+        switch (StepKey)
+        {
+            case You when string.IsNullOrWhiteSpace(DisplayName):
+                return "Pick a display name.";
+            case Plan when UseTemplate && SelectedTemplate is null:
+                return "Pick a template, or choose another option.";
+            case Plan when UseAi && state.IsOffline:
+                return "You're offline. Building a schedule needs a connection; pick a template or start blank for now.";
+            case "q0":
+                return Questionnaire.FirstPageProblem();
+            case "q3":
+                var errors = Questionnaire.Validate();
+                return errors.Count == 0 ? null : string.Join(" ", errors);
+            default:
+                return null;
+        }
+    }
+
     private async Task FinishAsync()
     {
         IsBusy = true;
         try
         {
             var role = IsCoach ? UserRole.Coach : UserRole.Athlete;
+            // The profile (incl. the screen-time cap the AI must respect) is saved before generating.
             var profile = await profiles.UpdateProfileAsync(state.Profile! with
             {
                 DisplayName = DisplayName.Trim(),
@@ -157,10 +203,17 @@ public sealed partial class OnboardingViewModel(
             state.SetProfile(profile);
             analytics.Identify(profile.Id, profile.Role);
 
-            if (IsAthlete && SelectedTemplate is { } t && !StartBlank)
+            object? route = null;
+            if (UseTemplate && SelectedTemplate is { } t)
             {
                 var blocks = await templates.ApplyAsync(t.Info.Template.Id, replaceExisting: false);
                 analytics.Capture(AnalyticsEvents.WeekPopulated, new Dictionary<string, object?> { ["source"] = "onboarding", ["template"] = t.Name, ["blocks"] = blocks.Count });
+            }
+            else if (UseAi)
+            {
+                var answers = Questionnaire.Build();
+                analytics.Capture(AnalyticsEvents.QuestionnaireCompleted, QuestionnaireProps(answers, "onboarding"));
+                route = new ShellRoute(typeof(Views.ProposalPage), ProposalArgs.Initial(answers, "onboarding"));
             }
             if (IsCoach && !string.IsNullOrWhiteSpace(TeamName) && state.Team is null)
                 state.Team = await teams.CreateTeamAsync(TeamName);
@@ -172,7 +225,7 @@ public sealed partial class OnboardingViewModel(
             settings.Save();
             StartupRegistration.Set(LaunchAtStartup);
             WeakReferenceMessenger.Default.Send(new ScheduleChangedMessage(Remote: false));
-            Finished?.Invoke(this, EventArgs.Empty);
+            Finished?.Invoke(this, route);
         }
         catch (Exception ex)
         {
@@ -184,4 +237,14 @@ public sealed partial class OnboardingViewModel(
             IsBusy = false;
         }
     }
+
+    /// <summary>Analytics properties for questionnaire_completed (no free text).</summary>
+    public static Dictionary<string, object?> QuestionnaireProps(OnboardingAnswers a, string source) => new()
+    {
+        ["source"] = source,
+        ["competitive_level"] = a.CompetitiveLevel,
+        ["weekly_minutes"] = a.AvailableMinutesPerDay.Sum(),
+        ["busy_windows"] = a.BusyWindows.Count,
+        ["has_event"] = a.UpcomingEventDate is not null,
+    };
 }

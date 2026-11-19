@@ -2,6 +2,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
+using TimeQuest.App.Themes;
 using TimeQuest.Core.Models;
 using Windows.UI;
 
@@ -60,15 +61,27 @@ public sealed class CategoryBrushConverter : IValueConverter
 
 public static class CategoryColors
 {
-    public static Color Color(Category c) => c switch
-    {
-        Category.Game => Rgb(0xD0, 0x4A, 0x30),
-        Category.Mechanics => Rgb(0xC9, 0x7B, 0x2E),
-        Category.Review => Rgb(0x4F, 0x76, 0xA8),
-        Category.Physical => Rgb(0x3F, 0x8F, 0x5C),
-        Category.Recovery => Rgb(0x9C, 0x5E, 0x9A),
-        _ => Colors.Gray,
-    };
+    // Luna palettes: every color keeps >= 4.5:1 against the white block text; hue + lightness differ so they stay apart
+    // for common color blindness. Dark variants are a little brighter so blocks stand out on charcoal.
+    public static Color Color(Category c) => LunaTheme.IsDark
+        ? c switch
+        {
+            Category.Game => Rgb(0xCC, 0x4A, 0x12),
+            Category.Mechanics => Rgb(0x8F, 0x6B, 0x00),
+            Category.Review => Rgb(0x2F, 0x6C, 0xC4),
+            Category.Physical => Rgb(0x10, 0x84, 0x68),
+            Category.Recovery => Rgb(0xA0, 0x4C, 0x9B),
+            _ => Colors.Gray,
+        }
+        : c switch
+        {
+            Category.Game => Rgb(0xC2, 0x41, 0x0C),
+            Category.Mechanics => Rgb(0x7C, 0x5B, 0x00),
+            Category.Review => Rgb(0x1D, 0x5F, 0xB4),
+            Category.Physical => Rgb(0x0E, 0x7A, 0x5F),
+            Category.Recovery => Rgb(0x8E, 0x3E, 0x8A),
+            _ => Colors.Gray,
+        };
 
     public static SolidColorBrush Brush(Category c) => new(Color(c));
 

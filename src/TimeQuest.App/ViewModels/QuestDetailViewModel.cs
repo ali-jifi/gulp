@@ -10,8 +10,31 @@ using TimeQuest.Core.Rules;
 
 namespace TimeQuest.App.ViewModels;
 
-public sealed partial class QuestDetailViewModel(IQuestService quests, IScheduleService schedule, AppState state, IAnalytics analytics) : ObservableObject
+public sealed partial class QuestDetailViewModel(
+    IQuestService quests, IScheduleService schedule, IAiScheduleService ai, ITrackingService tracking, AppState state, IAnalytics analytics)
+    : ObservableObject
 {
+    public static IReadOnlyList<string> EffortOptions { get; } = ["Too easy", "Just right", "Too hard"];
+
+    // Why this block: the AI proposal's rationale (schedule_blocks.source_proposal_id).
+    [ObservableProperty] public partial string? AiRationale { get; set; }
+    [ObservableProperty] public partial IReadOnlyList<GuidelineItem> AiGuidelines { get; set; } = [];
+
+    // Post-quest rating (quest_feedback), optional and editable later.
+    [ObservableProperty] public partial bool IsCompleted { get; set; }
+    [ObservableProperty] public partial bool IsRatingOpen { get; set; }
+    [ObservableProperty] public partial string? RatingSummary { get; set; }
+    [ObservableProperty] public partial int EffortIndex { get; set; } = 1;
+    [ObservableProperty] public partial int EnergyIndex { get; set; } = 2;
+    [ObservableProperty] public partial int PerformanceIndex { get; set; } = -1;
+    [ObservableProperty] public partial string RatingNote { get; set; } = "";
+    [ObservableProperty] public partial string? RatingError { get; set; }
+    [ObservableProperty] public partial bool IsSavingRating { get; set; }
+
+    public bool ShowPerformance => Category.CountsTowardScreenTime();
+    public bool CanRate => !state.IsOffline;
+    private QuestFeedback? _feedback;
+
     [ObservableProperty] public partial QuestInstance? Quest { get; set; }
     [ObservableProperty] public partial string Title { get; set; } = "";
     [ObservableProperty] public partial Category Category { get; set; }
@@ -43,11 +66,18 @@ public sealed partial class QuestDetailViewModel(IQuestService quests, ISchedule
     public IReadOnlyList<SkipReason> SkipReasons { get; } = Enum.GetValues<SkipReason>();
     [ObservableProperty] public partial SkipReason SelectedSkipReason { get; set; } = SkipReason.Rest;
 
-    partial void OnCategoryChanged(Category value) => OnPropertyChanged(nameof(CategoryBrush));
+    partial void OnCategoryChanged(Category value)
+    {
+        OnPropertyChanged(nameof(CategoryBrush));
+        OnPropertyChanged(nameof(ShowPerformance));
+    }
 
     public async Task LoadAsync(Guid questId, bool startNow)
     {
-        Error = ResultText = null;
+        Error = ResultText = AiRationale = RatingSummary = RatingError = null;
+        AiGuidelines = [];
+        IsRatingOpen = false;
+        _feedback = null;
         IsBusy = true;
         try
         {
@@ -64,6 +94,8 @@ public sealed partial class QuestDetailViewModel(IQuestService quests, ISchedule
             Category = Quest.Category ?? block?.Category ?? Category.Game;
             await RefreshDerivedAsync();
             if (startNow && IsScheduled) Start();
+            if (block?.SourceProposalId is { } pid) await LoadRationaleAsync(pid, block);
+            if (IsCompleted) await LoadFeedbackAsync();
         }
         catch (Exception ex)
         {
@@ -85,6 +117,7 @@ public sealed partial class QuestDetailViewModel(IQuestService quests, ISchedule
         var end = TimeZones.ToLocal(q.EndsAt, zone);
         WhenText = $"{start:dddd d MMM}, {start:HH:mm}-{end:HH:mm} ({q.DurationMin} min)";
         IsScheduled = q.Status == QuestStatus.Scheduled;
+        IsCompleted = q.Status == QuestStatus.Completed;
         StatusText = q.Status switch
         {
             QuestStatus.Completed => $"Completed at {TimeZones.ToLocal(q.CompletedAt ?? now, zone):HH:mm}",
@@ -161,6 +194,8 @@ public sealed partial class QuestDetailViewModel(IQuestService quests, ISchedule
             });
             WeakReferenceMessenger.Default.Send(new ScheduleChangedMessage(Remote: false));
             await RefreshDerivedAsync();
+            // Optional rating, shown inline under the XP result so it never hides or delays it.
+            OpenRating();
         }
         catch (ApiException ex) when (ex.Code == "outside_window")
         {
@@ -205,4 +240,91 @@ public sealed partial class QuestDetailViewModel(IQuestService quests, ISchedule
             IsBusy = false;
         }
     }
+
+    /// <summary>Resolves the block's rationale from its proposal (cached per proposal), matched by title, weekday and start.</summary>
+    private async Task LoadRationaleAsync(Guid proposalId, ScheduleBlock block)
+    {
+        try
+        {
+            if (await ai.GetProposalAsync(proposalId) is not { } p) return;
+            var r = ProposalMatcher.Find(block, p.ProposedBlocks, p.Kind == "adaptive" ? p.Changes : null, p.AcceptedChangeIndexes);
+            if (r is null) return;
+            AiRationale = r.Text;
+            AiGuidelines = GuidelineCatalog.Resolve(r.GuidelineIds).Select(g => new GuidelineItem(g.Statement, g.Source)).ToList();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Loading block rationale failed", ex);
+        }
+    }
+
+    private async Task LoadFeedbackAsync()
+    {
+        try
+        {
+            OnPropertyChanged(nameof(CanRate));
+            _feedback = await tracking.GetFeedbackAsync(Quest!.Id);
+            RatingSummary = Summarize(_feedback);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Loading quest feedback failed", ex);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenRating()
+    {
+        var f = _feedback;
+        EffortIndex = f is null ? 1 : (int)f.Effort;
+        EnergyIndex = (f?.Energy ?? 3) - 1;
+        PerformanceIndex = f?.Performance is { } p ? p - 1 : -1;
+        RatingNote = f?.Note ?? "";
+        RatingError = null;
+        IsRatingOpen = true;
+        OnPropertyChanged(nameof(CanRate));
+    }
+
+    [RelayCommand]
+    private void CloseRating() => IsRatingOpen = false;
+
+    [RelayCommand]
+    private async Task SaveRatingAsync()
+    {
+        if (Quest is null) return;
+        if (EffortIndex < 0 || EnergyIndex < 0)
+        {
+            RatingError = "Pick how hard it felt and your energy.";
+            return;
+        }
+        IsSavingRating = true;
+        RatingError = null;
+        try
+        {
+            var feedback = new QuestFeedback(Quest.Id, (EffortRating)EffortIndex, EnergyIndex + 1,
+                ShowPerformance && PerformanceIndex >= 0 ? PerformanceIndex + 1 : null, RatingNote.Length == 0 ? null : RatingNote);
+            var edit = _feedback is not null;
+            _feedback = await tracking.SaveFeedbackAsync(feedback);
+            RatingSummary = Summarize(_feedback);
+            IsRatingOpen = false;
+            analytics.Capture(AnalyticsEvents.QuestRated, new Dictionary<string, object?>
+            {
+                ["category"] = DbEnum.ToDb(Category), ["effort"] = DbEnum.ToDb(feedback.Effort), ["energy"] = feedback.Energy,
+                ["performance"] = feedback.Performance, ["has_note"] = feedback.Note is not null, ["edit"] = edit,
+            });
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Saving quest feedback failed", ex);
+            RatingError = ex.Message;
+        }
+        finally
+        {
+            IsSavingRating = false;
+        }
+    }
+
+    private static string? Summarize(QuestFeedback? f) => f is null ? null
+        : $"{EffortOptions[(int)f.Effort]} · energy {f.Energy}/5" + (f.Performance is { } p ? $" · performance {p}/5" : "")
+          + (string.IsNullOrWhiteSpace(f.Note) ? "" : $" · \"{f.Note}\"");
 }

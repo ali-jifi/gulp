@@ -6,7 +6,7 @@
     xmlns:c="using:TimeQuest.App.Controls"
     xmlns:vm="using:TimeQuest.App.ViewModels"
     xmlns:local="using:TimeQuest.App.Views"
-    Background="{StaticResource TqBackgroundBrush}">
+    Background="{ThemeResource LunaWindowBrush}">
     <Grid MaxWidth="820" Padding="32" RowSpacing="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -15,16 +15,17 @@
         </Grid.RowDefinitions>
 
         <StackPanel Spacing="4">
-            <TextBlock Text="{x:Bind Vm.StepText, Mode=OneWay}" Foreground="{StaticResource TqHighlightBrush}" />
-            <TextBlock Text="Welcome to TimeQuest" Style="{StaticResource TqPageTitle}" Margin="0" />
+            <TextBlock Text="{x:Bind Vm.StepText, Mode=OneWay}" Foreground="{ThemeResource LunaBlueTextBrush}" />
+            <TextBlock Text="Welcome to TimeQuest" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
             <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Message="{x:Bind Vm.Error, Mode=OneWay}" IsClosable="False" />
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1">
-            <Grid>
+        <Border Grid.Row="1" Style="{StaticResource LunaCardStyle}" Padding="0">
+        <ScrollViewer>
+            <Grid Padding="20,8,20,20">
                 <!-- Step 1: you -->
-                <StackPanel Spacing="14" Visibility="{x:Bind Vm.IsStep0, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="Pick your avatar" Style="{StaticResource TqSectionTitle}" />
+                <StackPanel Spacing="14" Visibility="{x:Bind Vm.IsYouStep, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Pick your avatar" Style="{StaticResource LunaSectionTitleTextStyle}" />
                     <GridView x:Name="AvatarPicker" SelectionMode="Single" SelectionChanged="AvatarPicker_SelectionChanged">
                         <GridView.ItemTemplate>
                             <DataTemplate x:DataType="x:Int32">
@@ -32,45 +33,56 @@
                             </DataTemplate>
                         </GridView.ItemTemplate>
                     </GridView>
-                    <TextBlock Style="{StaticResource TqMuted}" Text="A frame, banner and badge unlock at levels 2, 4 and 6." />
+                    <TextBlock Style="{StaticResource LunaMutedTextStyle}" Text="A frame, banner and badge unlock at levels 2, 4 and 6." />
                     <TextBox Header="Display name" Text="{x:Bind Vm.DisplayName, Mode=TwoWay}" MaxLength="40" MaxWidth="360" HorizontalAlignment="Left" Width="360" />
                     <RadioButtons Header="I am a" SelectedIndex="{x:Bind Vm.RoleIndex, Mode=TwoWay}" MaxColumns="2">
                         <x:String>Athlete</x:String>
                         <x:String>Coach</x:String>
                     </RadioButtons>
-                    <TextBlock Style="{StaticResource TqMuted}">
-                        <Run Text="Time zone:" /> <Run Text="{x:Bind Vm.TimeZone}" Foreground="{StaticResource TqHighlightBrush}" />
+                    <TextBlock Style="{StaticResource LunaMutedTextStyle}">
+                        <Run Text="Time zone:" /> <Run Text="{x:Bind Vm.TimeZone}" Foreground="{ThemeResource LunaBlueTextBrush}" />
                     </TextBlock>
                 </StackPanel>
 
                 <!-- Step 2: plan -->
-                <StackPanel Spacing="12" Visibility="{x:Bind Vm.IsStep1, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                    <StackPanel Spacing="12" Visibility="{x:Bind Vm.IsAthlete, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                        <TextBlock Text="Fill your week" Style="{StaticResource TqSectionTitle}" />
-                        <ListView ItemsSource="{x:Bind Vm.Templates}" SelectionMode="Single" SelectedItem="{x:Bind Vm.SelectedTemplate, Mode=TwoWay, Converter={StaticResource Identity}}">
-                            <ListView.ItemTemplate>
-                                <DataTemplate x:DataType="vm:TemplateCard">
-                                    <StackPanel Padding="0,8" Spacing="2">
-                                        <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="16" />
-                                        <TextBlock Text="{x:Bind Summary}" Foreground="{StaticResource TqHighlightBrush}" FontSize="12" />
-                                        <TextBlock Text="{x:Bind Description}" Style="{StaticResource TqMuted}" FontSize="12" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
-                        <CheckBox Content="Start blank - I'll add my own blocks" IsChecked="{x:Bind Vm.StartBlank, Mode=TwoWay}" />
-                    </StackPanel>
+                <StackPanel Spacing="12" Visibility="{x:Bind Vm.IsPlanStep, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel Spacing="12" Visibility="{x:Bind Vm.IsCoach, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                        <TextBlock Text="Create your team" Style="{StaticResource TqSectionTitle}" />
-                        <TextBlock Style="{StaticResource TqMuted}" Text="You'll get a 6-character invite code to share with your athletes. You can also do this later from the Team page." />
+                        <TextBlock Text="Create your team" Style="{StaticResource LunaSectionTitleTextStyle}" />
+                        <TextBlock Style="{StaticResource LunaMutedTextStyle}" Text="You'll get a 6-character invite code to share with your athletes. You can also do this later from the Team page." />
                         <TextBox Header="Team name (optional)" Text="{x:Bind Vm.TeamName, Mode=TwoWay}" MaxLength="60" Width="360" HorizontalAlignment="Left" PlaceholderText="UTA Valorant" />
                     </StackPanel>
+                    <TextBlock Text="Fill your week" Style="{StaticResource LunaSectionTitleTextStyle}" />
+                    <RadioButtons SelectedIndex="{x:Bind Vm.PlanIndex, Mode=TwoWay}">
+                        <x:String>Answer a short questionnaire and let TimeQuest build my week (about 2 minutes)</x:String>
+                        <x:String>Pick a template instead</x:String>
+                        <RadioButton Content="{x:Bind Vm.BlankText, Mode=OneWay}" />
+                    </RadioButtons>
+                    <Border Style="{StaticResource LunaBalloonStyle}" MaxWidth="640" HorizontalAlignment="Left"
+                            Visibility="{x:Bind Vm.UseAi, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource LunaBodyTextStyle}" Foreground="{ThemeResource LunaTooltipTextBrush}" Text="{x:Bind local:QuestionnaireView.PrivacyText}" />
+                    </Border>
+                    <ListView ItemsSource="{x:Bind Vm.Templates}" SelectionMode="Single" SelectedItem="{x:Bind Vm.SelectedTemplate, Mode=TwoWay, Converter={StaticResource Identity}}"
+                              Visibility="{x:Bind Vm.UseTemplate, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TemplateCard">
+                                <StackPanel Padding="0,8" Spacing="2">
+                                    <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="16" />
+                                    <TextBlock Text="{x:Bind Summary}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="12" />
+                                    <TextBlock Text="{x:Bind Description}" Style="{StaticResource LunaMutedTextStyle}" FontSize="12" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
                 </StackPanel>
 
+                <!-- Questionnaire pages (AI plan only) -->
+                <local:QuestionnaireView Vm="{x:Bind Vm.Questionnaire}" Section="{x:Bind Vm.QuestionSection, Mode=OneWay}" />
+
+
                 <!-- Step 3: breaks and reminders -->
-                <StackPanel Spacing="12" MaxWidth="480" HorizontalAlignment="Left" Visibility="{x:Bind Vm.IsStep2, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="Breaks and reminders" Style="{StaticResource TqSectionTitle}" />
-                    <TextBlock Style="{StaticResource TqMuted}" Text="During Game and Mechanics blocks you'll get a short break prompt (stretch, hydrate, eye rest, walk). Taking it earns XP." />
+                <StackPanel Spacing="12" MaxWidth="480" HorizontalAlignment="Left" Visibility="{x:Bind Vm.IsBreaksStep, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Breaks and reminders" Style="{StaticResource LunaSectionTitleTextStyle}" />
+                    <TextBlock Style="{StaticResource LunaMutedTextStyle}" Text="During Game and Mechanics blocks you'll get a short break prompt (stretch, hydrate, eye rest, walk). Taking it earns XP." />
                     <Slider Header="{x:Bind local:ViewFormat.BreakEveryHeader(Vm.BreakEveryMin), Mode=OneWay}" Minimum="30" Maximum="120" StepFrequency="5" Value="{x:Bind Vm.BreakEveryMin, Mode=TwoWay}" />
                     <Slider Header="{x:Bind local:ViewFormat.BreakLenHeader(Vm.BreakLenMin), Mode=OneWay}" Minimum="1" Maximum="30" Value="{x:Bind Vm.BreakLenMin, Mode=TwoWay}" />
                     <Slider Header="{x:Bind local:ViewFormat.LeadHeader(Vm.ReminderLeadMin), Mode=OneWay}" Minimum="0" Maximum="60" StepFrequency="5" Value="{x:Bind Vm.ReminderLeadMin, Mode=TwoWay}" />
@@ -78,20 +90,21 @@
                 </StackPanel>
 
                 <!-- Step 4: device -->
-                <StackPanel Spacing="12" MaxWidth="560" HorizontalAlignment="Left" Visibility="{x:Bind Vm.IsStep3, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="Notifications" Style="{StaticResource TqSectionTitle}" />
+                <StackPanel Spacing="12" MaxWidth="560" HorizontalAlignment="Left" Visibility="{x:Bind Vm.IsDeviceStep, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Notifications" Style="{StaticResource LunaSectionTitleTextStyle}" />
                     <TextBlock Text="{x:Bind Vm.NotificationStatus, Mode=OneWay}" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Content="Send a test notification" Command="{x:Bind Vm.SendTestCommand}" />
                         <Button Content="Open Windows notification settings" Click="OpenNotificationSettings_Click" />
                     </StackPanel>
                     <ToggleSwitch Header="Remind me before quests and at breaks" IsOn="{x:Bind Vm.NotificationsEnabled, Mode=TwoWay}" />
-                    <TextBlock Text="Stay in the background" Style="{StaticResource TqSectionTitle}" />
+                    <TextBlock Text="Stay in the background" Style="{StaticResource LunaSectionTitleTextStyle}" />
                     <ToggleSwitch Header="Launch TimeQuest when I sign in to Windows" IsOn="{x:Bind Vm.LaunchAtStartup, Mode=TwoWay}" />
                     <ToggleSwitch Header="Keep running in the system tray when I close the window" IsOn="{x:Bind Vm.CloseToTray, Mode=TwoWay}" />
                 </StackPanel>
             </Grid>
         </ScrollViewer>
+        </Border>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
             <ProgressRing IsActive="{x:Bind Vm.IsBusy, Mode=OneWay}" Width="24" Height="24" />

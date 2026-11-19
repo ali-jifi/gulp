@@ -68,7 +68,7 @@ public sealed record TemplateBlock(
     TimeOnly StartTime,
     int DurationMin) : IBlock;
 
-/// <summary>schedule_blocks. AssignedBy not null means coach-locked.</summary>
+/// <summary>schedule_blocks. AssignedBy not null means coach-locked; SourceProposalId = the AI proposal that created/last changed it.</summary>
 public sealed record ScheduleBlock(
     Guid Id,
     Guid UserId,
@@ -81,7 +81,8 @@ public sealed record ScheduleBlock(
     Guid? AssignedBy = null,
     Guid? SourceTemplateId = null,
     bool Active = true,
-    Guid? SourceTemplateBlockId = null) : IBlock
+    Guid? SourceTemplateBlockId = null,
+    Guid? SourceProposalId = null) : IBlock
 {
     public bool IsAssigned => AssignedBy is not null;
 }

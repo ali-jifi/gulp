@@ -27,4 +27,6 @@ public sealed partial class ProfilePage : Page
     }
 
     private async void SignOut_Click(object sender, RoutedEventArgs e) => await App.Window.SignOutAsync();
+
+    private void Retake_Click(object sender, RoutedEventArgs e) => App.Get<Services.Navigator>().To(typeof(QuestionnairePage));
 }

@@ -11,17 +11,17 @@
     <ScrollViewer>
         <StackPanel Spacing="16" MaxWidth="1200" HorizontalAlignment="Left">
             <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="{x:Bind local:ViewFormat.TeamTitle(Vm.Team), Mode=OneWay}" Style="{StaticResource TqPageTitle}" Margin="0" />
+                <TextBlock Text="{x:Bind local:ViewFormat.TeamTitle(Vm.Team), Mode=OneWay}" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
                 <ProgressRing IsActive="{x:Bind Vm.IsBusy, Mode=OneWay}" Width="24" Height="24" />
             </StackPanel>
             <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Message="{x:Bind Vm.Error, Mode=OneWay}" />
             <InfoBar IsOpen="{x:Bind Vm.Message, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Success" Message="{x:Bind Vm.Message, Mode=OneWay}" />
 
             <!-- Athlete without a team -->
-            <Border Style="{StaticResource TqCard}" Visibility="{x:Bind Vm.ShowJoin, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" MaxWidth="480" HorizontalAlignment="Left">
+            <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.ShowJoin, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" MaxWidth="480" HorizontalAlignment="Left">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Join your team" Style="{StaticResource TqSectionTitle}" Margin="0" />
-                    <TextBlock Text="Enter the 6-character invite code from your coach." Style="{StaticResource TqMuted}" />
+                    <TextBlock Text="Join your team" Style="{StaticResource LunaSectionTitleTextStyle}" Margin="0" />
+                    <TextBlock Text="Enter the 6-character invite code from your coach." Style="{StaticResource LunaMutedTextStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBox Text="{x:Bind Vm.InviteCodeInput, Mode=TwoWay}" MaxLength="6" Width="160" CharacterCasing="Upper" FontFamily="Consolas" PlaceholderText="K7QP2M" />
                         <Button Content="Join" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind Vm.JoinCommand}" />
@@ -30,9 +30,9 @@
             </Border>
 
             <!-- Coach without a team -->
-            <Border Style="{StaticResource TqCard}" Visibility="{x:Bind Vm.ShowCreate, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" MaxWidth="480" HorizontalAlignment="Left">
+            <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.ShowCreate, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" MaxWidth="480" HorizontalAlignment="Left">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Create your team" Style="{StaticResource TqSectionTitle}" Margin="0" />
+                    <TextBlock Text="Create your team" Style="{StaticResource LunaSectionTitleTextStyle}" Margin="0" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBox Text="{x:Bind Vm.TeamNameInput, Mode=TwoWay}" MaxLength="60" Width="260" PlaceholderText="UTA Valorant" />
                         <Button Content="Create" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind Vm.CreateCommand}" />
@@ -42,11 +42,11 @@
 
             <!-- Coach tools -->
             <StackPanel Spacing="16" Visibility="{x:Bind Vm.ShowCoachTools, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                <Border Style="{StaticResource TqCard}">
+                <Border Style="{StaticResource LunaCardStyle}">
                     <StackPanel Orientation="Horizontal" Spacing="16">
                         <StackPanel>
-                            <TextBlock Text="Invite code" Style="{StaticResource TqMuted}" />
-                            <TextBlock Text="{x:Bind Vm.InviteCode, Mode=OneWay}" FontSize="32" FontFamily="Consolas" FontWeight="Bold" Foreground="{StaticResource TqHighlightBrush}" IsTextSelectionEnabled="True" />
+                            <TextBlock Text="Invite code" Style="{StaticResource LunaMutedTextStyle}" />
+                            <TextBlock Text="{x:Bind Vm.InviteCode, Mode=OneWay}" FontSize="32" FontFamily="Consolas" FontWeight="Bold" Foreground="{ThemeResource LunaBlueTextBrush}" IsTextSelectionEnabled="True" />
                         </StackPanel>
                         <Button Content="Copy" VerticalAlignment="Center" Click="CopyCode_Click" />
                         <Button Content="Assign a template" VerticalAlignment="Center" Style="{StaticResource AccentButtonStyle}" Click="Assign_Click" />
@@ -54,11 +54,17 @@
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource TqCard}">
+                <Border Style="{StaticResource LunaCardStyle}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="This week's completion" Style="{StaticResource TqSectionTitle}" Margin="0" />
-                        <Grid ColumnSpacing="4" x:Name="GridHeader" />
-                        <ListView ItemsSource="{x:Bind Vm.Grid}" SelectionMode="Single" SelectedItem="{x:Bind Vm.SelectedAthlete, Mode=TwoWay, Converter={StaticResource Identity}}">
+                        <TextBlock Text="This week's completion" Style="{StaticResource LunaSectionTitleTextStyle}" Margin="0" />
+                        <!-- Scrolls sideways when the window is too narrow for all 7 days. -->
+                        <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                        <Border Style="{StaticResource LunaHeaderRowStyle}" Padding="0,4">
+                            <Grid ColumnSpacing="4" x:Name="GridHeader" />
+                        </Border>
+                        <ListView ItemsSource="{x:Bind Vm.Grid}" SelectionMode="Single" SelectedItem="{x:Bind Vm.SelectedAthlete, Mode=TwoWay, Converter={StaticResource Identity}}"
+                                  ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:GridRow">
                                     <Grid ColumnSpacing="4" Padding="0,4">
@@ -77,27 +83,29 @@
                                             </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:GridCell">
-                                                    <Grid Width="72" Height="32" ToolTipService.ToolTip="{x:Bind Tooltip}">
-                                                        <Border CornerRadius="4" Background="{StaticResource TqSurfaceHighBrush}" />
-                                                        <Border CornerRadius="4" Background="{StaticResource TqAccentBrush}" Opacity="{x:Bind Fill}" />
+                                                    <Grid Width="56" Height="32" ToolTipService.ToolTip="{x:Bind Tooltip}">
+                                                        <Border Background="{ThemeResource LunaPanelBrush}" BorderBrush="{ThemeResource LunaPanelBorderBrush}" BorderThickness="1" />
+                                                        <Border Margin="2" Background="{ThemeResource LunaXpGreenBrush}" Opacity="{x:Bind Fill}" />
                                                         <TextBlock Text="{x:Bind Text}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                         <TextBlock Grid.Column="2" Text="{x:Bind Week}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                        <TextBlock Grid.Column="3" Text="{x:Bind Streak}" VerticalAlignment="Center" Style="{StaticResource TqMuted}" />
+                                        <TextBlock Grid.Column="3" Text="{x:Bind Streak}" VerticalAlignment="Center" Style="{StaticResource LunaMutedTextStyle}" />
                                     </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                        <TextBlock Text="Select an athlete to edit their assigned plan." Style="{StaticResource TqMuted}" FontSize="12" />
+                        </StackPanel>
+                        </ScrollViewer>
+                        <TextBlock Text="Select an athlete to edit their assigned plan." Style="{StaticResource LunaMutedTextStyle}" FontSize="12" />
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource TqCard}" Visibility="{x:Bind Vm.SelectedAthlete, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
+                <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.SelectedAthlete, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="{x:Bind local:ViewFormat.AssignedTitle(Vm.SelectedAthlete), Mode=OneWay}" Style="{StaticResource TqSectionTitle}" Margin="0" />
+                        <TextBlock Text="{x:Bind local:ViewFormat.AssignedTitle(Vm.SelectedAthlete), Mode=OneWay}" Style="{StaticResource LunaSectionTitleTextStyle}" Margin="0" />
                         <ItemsControl ItemsSource="{x:Bind Vm.MemberBlocks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:ScheduleBlock">
@@ -110,7 +118,7 @@
                                         <Border CornerRadius="3" Background="{x:Bind Category, Converter={StaticResource CategoryBrush}}" />
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" />
-                                            <TextBlock Text="{x:Bind vm:TeamViewModel.BlockSummary(Weekday, StartTime, DurationMin)}" Style="{StaticResource TqMuted}" FontSize="12" />
+                                            <TextBlock Text="{x:Bind vm:TeamViewModel.BlockSummary(Weekday, StartTime, DurationMin)}" Style="{StaticResource LunaMutedTextStyle}" FontSize="12" />
                                         </StackPanel>
                                         <Button Grid.Column="2" Content="Edit" Tag="{x:Bind}" Click="EditBlock_Click" />
                                     </Grid>
@@ -122,10 +130,10 @@
             </StackPanel>
 
             <!-- Leaderboard (all team members) -->
-            <Border Style="{StaticResource TqCard}" Visibility="{x:Bind Vm.HasTeam, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" MaxWidth="640" HorizontalAlignment="Left">
+            <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.HasTeam, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" MaxWidth="640" HorizontalAlignment="Left">
                 <StackPanel Spacing="8">
-                    <TextBlock Text="Weekly leaderboard" Style="{StaticResource TqSectionTitle}" Margin="0" />
-                    <TextBlock Text="Resets Monday 00:00 in each athlete's time zone." Style="{StaticResource TqMuted}" FontSize="12" />
+                    <TextBlock Text="Weekly leaderboard" Style="{StaticResource LunaSectionTitleTextStyle}" Margin="0" />
+                    <TextBlock Text="Resets Monday 00:00 in each athlete's time zone." Style="{StaticResource LunaMutedTextStyle}" FontSize="12" />
                     <ItemsControl ItemsSource="{x:Bind Vm.Leaderboard}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="d:LeaderboardEntry">
@@ -136,11 +144,11 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{x:Bind Rank}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TqAccentBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{x:Bind Rank}" FontSize="20" FontWeight="Bold" FontFamily="{StaticResource LunaTitleFontFamily}" Foreground="{ThemeResource LunaHeadingBrush}" VerticalAlignment="Center" />
                                     <c:AvatarView Grid.Column="1" Size="36" AvatarId="{x:Bind AvatarBase}" Level="{x:Bind Level}" />
                                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind DisplayName}" FontWeight="SemiBold" />
-                                        <TextBlock Style="{StaticResource TqMuted}" FontSize="12">
+                                        <TextBlock Style="{StaticResource LunaMutedTextStyle}" FontSize="12">
                                             <Run Text="Lv" /> <Run Text="{x:Bind Level}" /> <Run Text="· streak" /> <Run Text="{x:Bind StreakDays}" /><Run Text="d" />
                                         </TextBlock>
                                     </StackPanel>

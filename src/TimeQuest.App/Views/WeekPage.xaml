@@ -5,23 +5,26 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimeQuest.App.Controls"
     xmlns:vm="using:TimeQuest.App.ViewModels">
-    <Grid ColumnSpacing="16" RowSpacing="8">
+    <!-- Wide: grid + side panel, no page scroll. Narrow (see WeekPage.ApplyLayout): side panel below a fixed-height grid, page scrolls. -->
+    <ScrollViewer x:Name="PageScroll" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+    <Grid x:Name="Layout" ColumnSpacing="16" RowSpacing="8">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="300" />
+            <ColumnDefinition x:Name="SideColumn" Width="260" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
+            <RowDefinition x:Name="CalendarRow" Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <StackPanel Orientation="Horizontal" Spacing="12">
-            <TextBlock Text="This week" Style="{StaticResource TqPageTitle}" Margin="0" />
+            <TextBlock Text="This week" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
             <Border Width="18" Height="18" CornerRadius="9" BorderThickness="1" VerticalAlignment="Center"
-                    BorderBrush="{StaticResource TqMutedTextBrush}" Background="Transparent"
+                    BorderBrush="{ThemeResource LunaHeaderRowBorderBrush}" Background="{ThemeResource LunaSelectionBrush}"
                     ToolTipService.ToolTip="Click an empty slot to add a block. Drag to move, drag the bottom edge to resize.">
-                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TqMutedTextBrush}"
+                <TextBlock Text="?" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource LunaOnAccentTextBrush}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
         </StackPanel>
@@ -35,62 +38,74 @@
                 <InfoBar.ActionButton>
                     <Button Content="Browse templates" Click="Templates_Click" />
                 </InfoBar.ActionButton>
+                <InfoBar.Content>
+                    <Button Content="Build my week with AI" Click="Questionnaire_Click" Margin="0,0,0,12" />
+                </InfoBar.Content>
             </InfoBar>
         </StackPanel>
 
-        <Border Grid.Row="2" Background="{StaticResource TqSurfaceBrush}" CornerRadius="8" Padding="4">
+        <Border Grid.Row="2" Style="{StaticResource LunaCardStyle}" Padding="0">
             <Grid>
                 <c:WeekGrid x:Name="Calendar" />
                 <ProgressRing IsActive="{x:Bind Vm.IsBusy, Mode=OneWay}" Width="40" Height="40" />
             </Grid>
         </Border>
 
-        <ScrollViewer Grid.Row="1" Grid.RowSpan="2" Grid.Column="1">
-            <StackPanel Spacing="8">
-                <TextBlock Text="Today's quests" Style="{StaticResource TqSectionTitle}" Margin="0" />
-                <TextBlock Text="No quests today." Style="{StaticResource TqMuted}" x:Name="NoQuestsText" />
+        <ScrollViewer x:Name="SidePanel" Grid.Row="1" Grid.RowSpan="2" Grid.Column="1">
+            <StackPanel x:Name="SideStack" Spacing="12">
+                <c:GroupBox Header="Today's quests">
+                <StackPanel Spacing="8">
+                <TextBlock Text="No quests today." Style="{StaticResource LunaMutedTextStyle}" x:Name="NoQuestsText" />
                 <ItemsControl ItemsSource="{x:Bind Vm.Today}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:QuestItem">
-                            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" Margin="0,0,0,8"
-                                    Background="{StaticResource TqSurfaceBrush}" Tag="{x:Bind}" Click="Quest_Click" Opacity="{x:Bind Opacity}"
-                                    BorderBrush="{StaticResource TqHighlightBrush}" BorderThickness="{x:Bind IsNext, Converter={StaticResource NextBorder}}">
+                            <Border BorderBrush="{ThemeResource LunaPanelBorderBrush}" BorderThickness="1" Margin="0,0,0,6">
+                            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" CornerRadius="0"
+                                    Background="{ThemeResource LunaPanelBrush}" Tag="{x:Bind}" Click="Quest_Click" Opacity="{x:Bind Opacity}" AutomationProperties.Name="{x:Bind Title}"
+                                    BorderBrush="{ThemeResource LunaBlueTextBrush}" BorderThickness="{x:Bind IsNext, Converter={StaticResource NextBorder}}">
                                 <Grid ColumnSpacing="10" Padding="0,0,10,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="6" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Rectangle Fill="{x:Bind Brush}" RadiusX="3" RadiusY="3" />
+                                    <Rectangle Fill="{x:Bind Brush}" />
                                     <StackPanel Grid.Column="1" Padding="0,8">
                                         <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Style="{StaticResource TqMuted}" FontSize="12">
+                                        <TextBlock Style="{StaticResource LunaMutedTextStyle}" FontSize="12">
                                             <Run Text="{x:Bind TimeText}" /> <Run Text="{x:Bind Category}" />
                                         </TextBlock>
-                                        <TextBlock Text="{x:Bind StatusText}" Foreground="{StaticResource TqHighlightBrush}" FontSize="12"
+                                        <TextBlock Text="{x:Bind StatusText}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="12"
                                                    Visibility="{x:Bind StatusText, Converter={StaticResource NullToVisibility}}" />
                                     </StackPanel>
                                 </Grid>
                             </Button>
+                            </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                </StackPanel>
+                </c:GroupBox>
 
-                <TextBlock Text="Categories" Style="{StaticResource TqSectionTitle}" />
+                <c:GroupBox Header="Categories">
+                <StackPanel>
                 <ItemsControl x:Name="Legend">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:LegendItem">
                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2">
-                                <Rectangle Width="14" Height="14" RadiusX="3" RadiusY="3" Fill="{x:Bind Brush}" />
-                                <TextBlock Text="{x:Bind Text}" FontSize="13" />
+                                <Rectangle Width="14" Height="14" Fill="{x:Bind Brush}" Stroke="{ThemeResource LunaSwatchBorderBrush}" StrokeThickness="1" />
+                                <TextBlock Text="{x:Bind Text}" />
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
                     <FontIcon Glyph="&#xE72E;" FontSize="12" />
-                    <TextBlock Text="Assigned by your coach (locked)" FontSize="13" Style="{StaticResource TqMuted}" />
+                    <TextBlock Text="Assigned by your coach (locked)" Style="{StaticResource LunaMutedTextStyle}" />
                 </StackPanel>
+                </StackPanel>
+                </c:GroupBox>
             </StackPanel>
         </ScrollViewer>
     </Grid>
+    </ScrollViewer>
 </Page>

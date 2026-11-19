@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TimeQuest.App.Views.ReviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TimeQuest.App.Controls"
+    xmlns:vm="using:TimeQuest.App.ViewModels">
+    <Page.Resources>
+        <DataTemplate x:Key="BarRowTemplate" x:DataType="vm:BarRow">
+            <Grid ColumnSpacing="8" Margin="0,3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="84" />
+                    <ColumnDefinition Width="*" MinWidth="60" />
+                    <ColumnDefinition Width="120" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <c:MeterBar Grid.Column="1" Value="{x:Bind Value}" Category="{x:Bind Category}" Fill="{ThemeResource LunaSelectionBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{x:Bind Text}" Style="{StaticResource LunaMutedTextStyle}" VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <StackPanel Spacing="12" MaxWidth="1100" HorizontalAlignment="Left">
+            <!-- Title + week navigation -->
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="Weekly review" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" VerticalAlignment="Center" />
+                <ProgressRing IsActive="{x:Bind Vm.IsBusy, Mode=OneWay}" Width="22" Height="22" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Command="{x:Bind Vm.PreviousWeekCommand}" AutomationProperties.Name="Previous week" ToolTipService.ToolTip="Previous week">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <FontIcon Glyph="&#xE76B;" FontSize="11" />
+                        <TextBlock Text="Previous" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="{x:Bind Vm.WeekLabel, Mode=OneWay}" VerticalAlignment="Center" FontWeight="Bold" Foreground="{ThemeResource LunaHeadingBrush}" MinWidth="180" TextAlignment="Center" />
+                <Button Command="{x:Bind Vm.NextWeekCommand}" AutomationProperties.Name="Next week" ToolTipService.ToolTip="Next week">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="Next" />
+                        <FontIcon Glyph="&#xE76C;" FontSize="11" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <InfoBar IsOpen="{x:Bind Vm.IsOffline, Mode=OneWay}" Severity="Warning" IsClosable="False" Title="You're offline"
+                     Message="The weekly review, check-ins and suggestions need a connection. Showing the last copy on this device, if any." />
+            <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Title="Couldn't load the review" Message="{x:Bind Vm.Error, Mode=OneWay}" />
+
+            <!-- Burnout risk: the most important flag, shown first and larger -->
+            <Border Style="{StaticResource LunaBalloonStyle}" BorderBrush="{ThemeResource LunaDangerBrush}" BorderThickness="2" Padding="14,10"
+                    Visibility="{x:Bind Vm.Burnout, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE7BA;" FontSize="28" Foreground="{ThemeResource LunaDangerBrush}" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="Watch out for burnout" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource LunaDangerBrush}" />
+                        <TextBlock Text="{x:Bind Vm.Burnout, Mode=OneWay}" Style="{StaticResource LunaBodyTextStyle}" Foreground="{ThemeResource LunaTooltipTextBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <ItemsControl ItemsSource="{x:Bind Vm.Flags}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FlagItem">
+                        <Border Style="{StaticResource LunaBalloonStyle}" Margin="0,0,0,6">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE7BA;" FontSize="16" Foreground="{ThemeResource LunaIconGoldBrush}" VerticalAlignment="Top" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource LunaBodyTextStyle}" Foreground="{ThemeResource LunaTooltipTextBrush}">
+                                    <Run Text="{x:Bind Title}" FontWeight="Bold" /><Run Text=": " /><Run Text="{x:Bind Detail}" />
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid x:Name="Columns" ColumnSpacing="16" RowSpacing="12" Visibility="{x:Bind Vm.HasReview, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="RightColumn" Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Spacing="12">
+                    <c:GroupBox Header="Completion">
+                        <StackPanel Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Text="{x:Bind Vm.CompletionText, Mode=OneWay}" FontSize="32" FontWeight="Bold" FontFamily="{StaticResource LunaTitleFontFamily}" Foreground="{ThemeResource LunaHeadingBrush}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Vm.CompletionDelta.Text, Mode=OneWay}" Foreground="{x:Bind Vm.CompletionDelta.Brush, Mode=OneWay}" FontWeight="Bold" />
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <FontIcon Glyph="&#xE945;" FontSize="12" Foreground="{ThemeResource LunaStreakBrush}" />
+                                        <TextBlock Text="{x:Bind Vm.StreakText, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                            <c:MeterBar Value="{x:Bind Vm.CompletionValue, Mode=OneWay}" Fill="{ThemeResource LunaXpGreenBrush}" Height="16" />
+                            <TextBlock Text="{x:Bind Vm.CompletionDetail, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" />
+                            <TextBlock Text="By category" FontWeight="Bold" Margin="0,6,0,0" />
+                            <ItemsControl x:Name="CategoryList" ItemsSource="{x:Bind Vm.Categories}" ItemTemplate="{StaticResource BarRowTemplate}" />
+                        </StackPanel>
+                    </c:GroupBox>
+
+                    <c:GroupBox Header="Time and breaks">
+                        <StackPanel Spacing="6">
+                            <ItemsControl ItemsSource="{x:Bind Vm.Minutes}" ItemTemplate="{StaticResource BarRowTemplate}" />
+                            <TextBlock>
+                                <Run Text="{x:Bind Vm.ScreenText, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock Text="{x:Bind Vm.ScreenDelta.Text, Mode=OneWay}" Foreground="{x:Bind Vm.ScreenDelta.Brush, Mode=OneWay}" />
+                            <TextBlock Text="Break acknowledgements" FontWeight="Bold" Margin="0,6,0,0" />
+                            <c:MeterBar Value="{x:Bind Vm.BreakValue, Mode=OneWay}" Fill="{ThemeResource LunaXpGreenBrush}" />
+                            <TextBlock Text="{x:Bind Vm.BreakText, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" />
+                        </StackPanel>
+                    </c:GroupBox>
+                </StackPanel>
+
+                <StackPanel x:Name="RightStack" Grid.Column="1" Spacing="12">
+                    <c:GroupBox Header="How you felt">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Energy" Style="{StaticResource LunaMutedTextStyle}" />
+                                    <TextBlock Text="{x:Bind Vm.EnergyText, Mode=OneWay}" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource LunaHeadingBrush}" />
+                                    <TextBlock Text="{x:Bind Vm.EnergyDelta.Text, Mode=OneWay}" Foreground="{x:Bind Vm.EnergyDelta.Brush, Mode=OneWay}" FontSize="11" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Performance" Style="{StaticResource LunaMutedTextStyle}" />
+                                    <TextBlock Text="{x:Bind Vm.PerformanceText, Mode=OneWay}" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource LunaHeadingBrush}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{x:Bind Vm.FeedbackCountText, Mode=OneWay}" Style="{StaticResource LunaCaptionTextStyle}" />
+                            <TextBlock Text="Effort" FontWeight="Bold" Margin="0,4,0,0" />
+                            <ItemsControl ItemsSource="{x:Bind Vm.Effort}" ItemTemplate="{StaticResource BarRowTemplate}" />
+                        </StackPanel>
+                    </c:GroupBox>
+
+                    <c:GroupBox Header="Sleep and check-in">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Bind Vm.SleepText, Mode=OneWay}" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource LunaHeadingBrush}" />
+                            <TextBlock Text="{x:Bind Vm.SleepDetail, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" />
+                            <TextBlock Text="{x:Bind Vm.SleepDelta.Text, Mode=OneWay}" Foreground="{x:Bind Vm.SleepDelta.Brush, Mode=OneWay}" FontSize="11" />
+                            <TextBlock Text="{x:Bind Vm.CheckinText, Mode=OneWay}" Margin="0,8,0,0" />
+                            <TextBlock Text="{x:Bind Vm.FatigueDelta.Text, Mode=OneWay}" Foreground="{x:Bind Vm.FatigueDelta.Brush, Mode=OneWay}" FontSize="11" />
+                            <TextBlock Text="{x:Bind Vm.SorenessDelta.Text, Mode=OneWay}" Foreground="{x:Bind Vm.SorenessDelta.Brush, Mode=OneWay}" FontSize="11" />
+                            <TextBlock Text="{x:Bind Vm.SatisfactionDelta.Text, Mode=OneWay}" Foreground="{x:Bind Vm.SatisfactionDelta.Brush, Mode=OneWay}" FontSize="11" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                                <Button x:Name="SleepButton" Content="Log sleep..." Click="LogSleep_Click" />
+                                <Button x:Name="CheckinButton" Content="Weekly check-in..." Click="Checkin_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </c:GroupBox>
+
+                    <c:GroupBox Header="Skips" Visibility="{x:Bind Vm.HasSkips, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Most skipped" FontWeight="Bold" />
+                            <ItemsControl ItemsSource="{x:Bind Vm.MostSkipped}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SkippedRow">
+                                        <Grid ColumnSpacing="8" Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock>
+                                                <Run Text="{x:Bind Title}" FontWeight="SemiBold" /> <Run Text="{x:Bind Category}" Foreground="{ThemeResource LunaMutedTextBrush}" />
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Text="{x:Bind Text}" Foreground="{ThemeResource LunaDangerBrush}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="When" FontWeight="Bold" Margin="0,4,0,0" />
+                            <ItemsControl ItemsSource="{x:Bind Vm.SkipTimes}" ItemTemplate="{StaticResource BarRowTemplate}" />
+                            <TextBlock Text="Why" FontWeight="Bold" Margin="0,4,0,0" />
+                            <ItemsControl ItemsSource="{x:Bind Vm.SkipReasons}" ItemTemplate="{StaticResource BarRowTemplate}" />
+                        </StackPanel>
+                    </c:GroupBox>
+                </StackPanel>
+            </Grid>
+
+            <!-- Adaptive suggestions -->
+            <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.HasReview, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Want a better next week?" FontWeight="Bold" Foreground="{ThemeResource LunaHeadingBrush}" />
+                        <TextBlock Style="{StaticResource LunaMutedTextStyle}"
+                                   Text="TimeQuest's assistant looks at this review and suggests changes. You pick which ones to keep. Available for finished weeks." />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Suggest changes for next week" Command="{x:Bind Vm.SuggestCommand}" Style="{StaticResource LunaStartButtonStyle}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
