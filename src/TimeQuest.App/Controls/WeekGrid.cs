@@ -33,7 +33,7 @@ public sealed class WeekGrid : Grid
 
     private readonly TranslateTransform _headerShift = new();
     private readonly Canvas _header = new() { Height = HeaderHeight };
-    private readonly Canvas _canvas = new();
+    private readonly Canvas _canvas = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
     private readonly ScrollViewer _scroll;
     private readonly Dictionary<Guid, CursorBorder> _blockViews = [];
     private IReadOnlyList<ScheduleBlock> _blocks = [];
@@ -44,7 +44,7 @@ public sealed class WeekGrid : Grid
     private Drag? _drag;
     private Guid? _selectedId;
 
-    public double HourHeight { get; set; } = 44;
+    public double HourHeight { get; set; } = 48;
     public bool IsReadOnly { get; set; }
 
     public event EventHandler<BlockSlot>? CreateRequested;
@@ -99,7 +99,7 @@ public sealed class WeekGrid : Grid
         Render();
     }
 
-    private double ColumnWidth => Math.Max(MinColumnWidth, (ActualWidth - GutterWidth - 16) / 7);
+    private double ColumnWidth => Math.Max(MinColumnWidth, Math.Floor((ActualWidth - GutterWidth) / 7));
     private double MinuteHeight => HourHeight / 60;
 
     private void Render()
@@ -192,29 +192,50 @@ public sealed class WeekGrid : Grid
         }
     }
 
+    private const double TitleLine = 14;
+    private const double TimeLine = 13;
+
+    /// <summary>Picks a layout that fits the block's pixel height so text is never cut off mid-line.</summary>
+    private static UIElement BuildBlockContent(ScheduleBlock b, double available)
+    {
+        var titleLines = available >= TitleLine * 2 + TimeLine ? 2 : available >= TitleLine ? 1 : 0;
+        if (titleLines == 0) return new Grid();
+        var showTimeRow = available >= TitleLine * titleLines + TimeLine;
+
+        var white = new SolidColorBrush(Colors.White);
+        var dim = new SolidColorBrush(Color.FromArgb(220, 255, 255, 255));
+        var title = new TextBlock
+        {
+            Text = b.Title, FontWeight = FontWeights.SemiBold, FontSize = 12, Foreground = white,
+            TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = titleLines == 2 ? TextWrapping.Wrap : TextWrapping.NoWrap,
+            MaxLines = titleLines, LineHeight = TitleLine, LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+        };
+        var top = new Grid
+        {
+            ColumnDefinitions = { new() { Width = GridLength.Auto }, new() { Width = new GridLength(1, GridUnitType.Star) }, new() { Width = GridLength.Auto } },
+        };
+        if (b.IsAssigned) top.Children.Add(new FontIcon { Glyph = "", FontSize = 11, Foreground = white, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 1, 4, 0) });
+        SetColumn(title, 1);
+        top.Children.Add(title);
+        if (!showTimeRow)
+        {
+            // One-line blocks show the start time beside the title instead of on a row that wouldn't fit.
+            var start = new TextBlock { Text = $"{b.StartTime:HH\\:mm}", FontSize = 11, Margin = new Thickness(4, 0, 0, 0), Foreground = dim, LineHeight = TitleLine, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
+            SetColumn(start, 2);
+            top.Children.Add(start);
+            return top;
+        }
+        var time = new TextBlock
+        {
+            Text = $"{b.StartTime:HH\\:mm}-{b.StartTime.AddMinutes(b.DurationMin):HH\\:mm}", FontSize = 11, Foreground = dim,
+            TextTrimming = TextTrimming.CharacterEllipsis, LineHeight = TimeLine, LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+        };
+        return new StackPanel { Children = { top, time } };
+    }
+
     private CursorBorder CreateBlockView(ScheduleBlock b)
     {
         var locked = b.IsAssigned;
-        // Tall blocks wrap long titles onto a second line instead of cutting them to a few letters.
-        var title = new TextBlock
-        {
-            Text = b.Title, FontWeight = FontWeights.SemiBold, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis,
-            TextWrapping = b.DurationMin >= 60 ? TextWrapping.Wrap : TextWrapping.NoWrap, MaxLines = b.DurationMin >= 60 ? 2 : 1,
-            Foreground = new SolidColorBrush(Colors.White),
-        };
-        var time = new TextBlock
-        {
-            Text = $"{b.StartTime:HH\\:mm}-{b.StartTime.AddMinutes(b.DurationMin):HH\\:mm}",
-            FontSize = 11,
-            Foreground = new SolidColorBrush(Color.FromArgb(220, 255, 255, 255)),
-        };
-        var top = new Grid { ColumnSpacing = 4, ColumnDefinitions = { new() { Width = GridLength.Auto }, new() { Width = new GridLength(1, GridUnitType.Star) } } };
-        if (locked) top.Children.Add(new FontIcon { Glyph = "", FontSize = 11, Foreground = new SolidColorBrush(Colors.White) });
-        SetColumn(title, 1);
-        top.Children.Add(title);
-        var content = new StackPanel { Children = { top } };
-        if (b.DurationMin >= 30) content.Children.Add(time);
-
         var color = CategoryColors.Color(b.Category);
         var view = new CursorBorder
         {
@@ -227,8 +248,8 @@ public sealed class WeekGrid : Grid
             BorderBrush = _warned.Contains(b.Id) ? Theme("LunaHotBrush") : new SolidColorBrush(Blend(color, Colors.Black, 0.35)),
             BorderThickness = new Thickness(_warned.Contains(b.Id) ? 2 : 1),
             CornerRadius = new CornerRadius(3),
-            Padding = new Thickness(5, 2, 4, 2),
-            Children = { content },
+            Padding = new Thickness(6, 2, 6, 2),
+            Children = { new Grid() },
             Tag = b,
             Opacity = locked ? 0.9 : 1,
         };
@@ -255,13 +276,16 @@ public sealed class WeekGrid : Grid
         return view;
     }
 
-    private void Place(FrameworkElement view, ScheduleBlock b)
+    private void Place(CursorBorder view, ScheduleBlock b)
     {
         var colW = ColumnWidth;
-        view.Width = colW - 6;
+        view.Width = colW - 8;
         view.Height = Math.Max(12, b.DurationMin * MinuteHeight - 2);
-        Canvas.SetLeft(view, GutterWidth + (b.Weekday - 1) * colW + 3);
+        Canvas.SetLeft(view, GutterWidth + (b.Weekday - 1) * colW + 4);
         Canvas.SetTop(view, b.StartMinute() * MinuteHeight + 1);
+        // Index 0 is the text; the focus rectangle (if any) stays on top. Rebuilt so drag-resizing never clips.
+        var chrome = view.Padding.Top + view.Padding.Bottom + 2 * view.BorderThickness.Top;
+        view.Children[0] = BuildBlockContent(b, view.Height - chrome);
     }
 
     private void Canvas_PointerPressed(object sender, PointerRoutedEventArgs e)
@@ -311,10 +335,10 @@ public sealed class WeekGrid : Grid
             preview = b with { Weekday = weekday, StartTime = new TimeOnly(start / 60, start % 60) };
         }
         _drag.Preview = preview;
-        Place(_drag.View, preview);
         var overlaps = ScheduleValidator.OverlapsWith(preview, _blocks).Count > 0;
         _drag.View.BorderBrush = Theme(overlaps ? "LunaHotBrush" : "LunaButtonBorderBrush");
         _drag.View.BorderThickness = new Thickness(2);
+        Place(_drag.View, preview);
         e.Handled = true;
     }
 

@@ -7,16 +7,20 @@
     xmlns:vm="using:TimeQuest.App.ViewModels">
     <ScrollViewer>
         <StackPanel MaxWidth="720" HorizontalAlignment="Left" Spacing="12">
-            <StackPanel Orientation="Horizontal" Spacing="12">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
                 <Border Width="8" CornerRadius="4" Background="{x:Bind Vm.CategoryBrush, Mode=OneWay}" />
-                <StackPanel>
+                <StackPanel Grid.Column="1">
                     <TextBlock Text="{x:Bind Vm.Title, Mode=OneWay}" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
                     <TextBlock Style="{StaticResource LunaMutedTextStyle}">
                         <Run Text="{x:Bind Vm.Category, Mode=OneWay}" /> <Run Text="·" /> <Run Text="{x:Bind Vm.WhenText, Mode=OneWay}" />
                     </TextBlock>
-                    <TextBlock Text="{x:Bind Vm.StatusText, Mode=OneWay}" Foreground="{ThemeResource LunaBlueTextBrush}" />
+                    <TextBlock Text="{x:Bind Vm.StatusText, Mode=OneWay}" Foreground="{ThemeResource LunaBlueTextBrush}" TextWrapping="Wrap" />
                 </StackPanel>
-            </StackPanel>
+            </Grid>
 
             <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Message="{x:Bind Vm.Error, Mode=OneWay}" />
             <InfoBar IsOpen="{x:Bind Vm.ResultText, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Success" Message="{x:Bind Vm.ResultText, Mode=OneWay}" />

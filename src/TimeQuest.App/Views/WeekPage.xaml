@@ -74,7 +74,7 @@
                                         <TextBlock Style="{StaticResource LunaMutedTextStyle}" FontSize="12">
                                             <Run Text="{x:Bind TimeText}" /> <Run Text="{x:Bind Category}" />
                                         </TextBlock>
-                                        <TextBlock Text="{x:Bind StatusText}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="12"
+                                        <TextBlock Text="{x:Bind StatusText}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="12" TextWrapping="Wrap"
                                                    Visibility="{x:Bind StatusText, Converter={StaticResource NullToVisibility}}" />
                                     </StackPanel>
                                 </Grid>

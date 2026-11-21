@@ -15,7 +15,7 @@
         </Grid.RowDefinitions>
 
         <StackPanel Spacing="4">
-            <TextBlock Text="{x:Bind Vm.StepText, Mode=OneWay}" Foreground="{ThemeResource LunaBlueTextBrush}" />
+            <TextBlock Text="{x:Bind Vm.StepText, Mode=OneWay}" Foreground="{ThemeResource LunaBlueTextBrush}" TextWrapping="Wrap" />
             <TextBlock Text="Welcome to TimeQuest" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
             <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Message="{x:Bind Vm.Error, Mode=OneWay}" IsClosable="False" />
         </StackPanel>
@@ -66,8 +66,8 @@
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="vm:TemplateCard">
                                 <StackPanel Padding="0,8" Spacing="2">
-                                    <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="16" />
-                                    <TextBlock Text="{x:Bind Summary}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="12" />
+                                    <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+                                    <TextBlock Text="{x:Bind Summary}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="12" TextWrapping="Wrap" />
                                     <TextBlock Text="{x:Bind Description}" Style="{StaticResource LunaMutedTextStyle}" FontSize="12" />
                                 </StackPanel>
                             </DataTemplate>

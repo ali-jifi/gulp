@@ -848,7 +848,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <ContentPresenter x:Name="HeaderText" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
-                                          VerticalAlignment="Center" TextWrapping="NoWrap" />
+                                          VerticalAlignment="Center" TextWrapping="Wrap" />
                         <Grid Grid.Column="1" Width="18" Height="18" VerticalAlignment="Center">
                             <Ellipse x:Name="Circle" Fill="{ThemeResource LunaTaskPanelChevronFillBrush}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1" Opacity="0.9" />
                             <Path Data="M0,4 L4,0 L8,4 M0,8 L4,4 L8,8" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6"

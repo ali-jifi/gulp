@@ -30,8 +30,8 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource LunaTitleFontFamily}" FontSize="17" FontWeight="Bold" Foreground="{ThemeResource LunaHeadingBrush}" />
-                                    <TextBlock Text="{x:Bind Summary}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="12" />
+                                    <TextBlock Text="{x:Bind Name}" FontFamily="{StaticResource LunaTitleFontFamily}" FontSize="17" FontWeight="Bold" Foreground="{ThemeResource LunaHeadingBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind Summary}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                                 <TextBlock Grid.Row="1" Text="{x:Bind Description}" Style="{StaticResource LunaMutedTextStyle}" MaxLines="3" TextTrimming="WordEllipsis" />
                                 <ItemsControl Grid.Row="2" ItemsSource="{x:Bind Hours}">
@@ -42,7 +42,7 @@
                                                     <ColumnDefinition Width="110" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{x:Bind Text}" />
+                                                <TextBlock Text="{x:Bind Text}" TextTrimming="CharacterEllipsis" />
                                                 <Rectangle Grid.Column="1" Height="10" HorizontalAlignment="Left" Width="{x:Bind BarWidth}" Fill="{x:Bind Brush}" />
                                             </Grid>
                                         </DataTemplate>

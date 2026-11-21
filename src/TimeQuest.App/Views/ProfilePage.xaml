@@ -54,7 +54,7 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="{x:Bind When}" Style="{StaticResource LunaMutedTextStyle}" FontSize="12" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{x:Bind What}" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind What}" TextWrapping="Wrap" />
                                         <TextBlock Grid.Column="2" Text="{x:Bind Amount}" Foreground="{ThemeResource LunaXpBrush}" FontWeight="Bold" />
                                     </Grid>
                                 </DataTemplate>

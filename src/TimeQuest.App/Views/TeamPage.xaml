@@ -117,7 +117,7 @@
                                         </Grid.ColumnDefinitions>
                                         <Border CornerRadius="3" Background="{x:Bind Category, Converter={StaticResource CategoryBrush}}" />
                                         <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                             <TextBlock Text="{x:Bind vm:TeamViewModel.BlockSummary(Weekday, StartTime, DurationMin)}" Style="{StaticResource LunaMutedTextStyle}" FontSize="12" />
                                         </StackPanel>
                                         <Button Grid.Column="2" Content="Edit" Tag="{x:Bind}" Click="EditBlock_Click" />
@@ -147,7 +147,7 @@
                                     <TextBlock Text="{x:Bind Rank}" FontSize="20" FontWeight="Bold" FontFamily="{StaticResource LunaTitleFontFamily}" Foreground="{ThemeResource LunaHeadingBrush}" VerticalAlignment="Center" />
                                     <c:AvatarView Grid.Column="1" Size="36" AvatarId="{x:Bind AvatarBase}" Level="{x:Bind Level}" />
                                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind DisplayName}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{x:Bind DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Style="{StaticResource LunaMutedTextStyle}" FontSize="12">
                                             <Run Text="Lv" /> <Run Text="{x:Bind Level}" /> <Run Text="· streak" /> <Run Text="{x:Bind StreakDays}" /><Run Text="d" />
                                         </TextBlock>

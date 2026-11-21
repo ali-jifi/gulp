@@ -83,9 +83,9 @@
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <Border Background="{x:Bind Brush}" CornerRadius="2" />
-                                                <TextBlock Grid.Column="1" Text="{x:Bind TimeText}" FontWeight="Bold" Foreground="{ThemeResource LunaBlueTextBrush}" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind TimeText}" FontWeight="Bold" Foreground="{ThemeResource LunaBlueTextBrush}" TextWrapping="Wrap" />
                                                 <StackPanel Grid.Column="2" Spacing="2">
-                                                    <TextBlock>
+                                                    <TextBlock TextWrapping="Wrap">
                                                         <Run Text="{x:Bind Title}" FontWeight="Bold" /> <Run Text="{x:Bind CategoryText}" Foreground="{ThemeResource LunaMutedTextBrush}" />
                                                     </TextBlock>
                                                     <TextBlock Text="{x:Bind Rationale}" Style="{StaticResource LunaMutedTextStyle}" />
@@ -129,13 +129,13 @@
                                 <StackPanel Grid.Column="2" Spacing="4">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <FontIcon Glyph="{x:Bind Glyph}" FontSize="12" Foreground="{ThemeResource LunaIconBlueBrush}" />
-                                        <TextBlock Text="{x:Bind ActionText}" FontWeight="Bold" Foreground="{ThemeResource LunaHeadingBrush}" />
+                                        <TextBlock Text="{x:Bind ActionText}" FontWeight="Bold" Foreground="{ThemeResource LunaHeadingBrush}" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <TextBlock Text="{x:Bind Before}" Style="{StaticResource LunaMutedTextStyle}"
                                                Visibility="{x:Bind HasBefore, Converter={StaticResource BoolToVisibility}}" />
                                     <TextBlock Text="&#x2192;" Foreground="{ThemeResource LunaBlueTextBrush}" FontWeight="Bold"
                                                Visibility="{x:Bind HasBoth, Converter={StaticResource BoolToVisibility}}" />
-                                    <TextBlock Text="{x:Bind After}" FontWeight="SemiBold"
+                                    <TextBlock Text="{x:Bind After}" FontWeight="SemiBold" TextWrapping="Wrap"
                                                Visibility="{x:Bind HasAfter, Converter={StaticResource BoolToVisibility}}" />
                                     <TextBlock Text="{x:Bind Reason}" Style="{StaticResource LunaBodyTextStyle}" />
                                 </StackPanel>

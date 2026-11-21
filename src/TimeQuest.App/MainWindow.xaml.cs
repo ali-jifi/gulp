@@ -32,7 +32,7 @@ public sealed partial class MainWindow : Window
         _startHidden = startHidden;
         InitializeComponent();
         LunaTheme.Attach(RootGrid, App.Get<LocalSettings>().DarkMode);
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(1360, 860));
+        SetInitialSize();
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "TimeQuest.ico"));
         SetUpTitleBar();
         AppWindow.Closing += OnClosing;
@@ -298,6 +298,22 @@ public sealed partial class MainWindow : Window
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hWnd);
+
+    // Startup size in DIPs (same units as XAML). Scaled to the monitor's DPI, capped to the work area, then centered.
+    private const int StartWidth = 1600;
+    private const int StartHeight = 1000;
+
+    private void SetInitialSize()
+    {
+        var scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
+        var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var w = Math.Min((int)(StartWidth * scale), (int)(work.Width * 0.95));
+        var h = Math.Min((int)(StartHeight * scale), (int)(work.Height * 0.95));
+        AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(work.X + (work.Width - w) / 2, work.Y + (work.Height - h) / 2, w, h));
+    }
 
     private void CreateTray()
     {

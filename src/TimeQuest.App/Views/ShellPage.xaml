@@ -21,7 +21,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <c:AvatarView Size="48" AvatarId="{x:Bind State.Profile.AvatarBase, Mode=OneWay}" Level="{x:Bind State.Level, Mode=OneWay}" />
                                 <StackPanel VerticalAlignment="Center" Spacing="2">
-                                    <TextBlock Text="{x:Bind State.LevelText, Mode=OneWay}" FontWeight="Bold" FontSize="14" Foreground="{ThemeResource LunaHeadingBrush}" />
+                                    <TextBlock Text="{x:Bind State.LevelText, Mode=OneWay}" FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource LunaHeadingBrush}" />
                                     <StackPanel Orientation="Horizontal" Spacing="4" ToolTipService.ToolTip="Daily streak (days at 70%+ completion)">
                                         <FontIcon Glyph="&#xE945;" Foreground="{ThemeResource LunaStreakBrush}" FontSize="13" />
                                         <TextBlock Text="{x:Bind State.StreakText, Mode=OneWay}" VerticalAlignment="Center" />
@@ -126,7 +126,7 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel>
-                                                        <TextBlock Text="{x:Bind Reminder.Title}" FontWeight="Bold" />
+                                                        <TextBlock Text="{x:Bind Reminder.Title}" FontWeight="Bold" TextWrapping="Wrap" />
                                                         <TextBlock Text="{x:Bind Reminder.Body}" Style="{StaticResource LunaMutedTextStyle}" />
                                                         <TextBlock Text="{x:Bind WhenText}" Style="{StaticResource LunaCaptionTextStyle}" />
                                                     </StackPanel>
