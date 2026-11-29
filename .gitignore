@@ -10,3 +10,7 @@ AppPackages/
 
 # Local secrets
 **/appsettings.local.json
+
+# Release builds
+publish/
+installer/Output/
