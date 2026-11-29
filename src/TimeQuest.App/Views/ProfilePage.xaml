@@ -16,10 +16,14 @@
             <StackPanel Spacing="16">
                 <Border Style="{StaticResource LunaCardStyle}">
                     <StackPanel Spacing="12">
-                        <StackPanel Orientation="Horizontal" Spacing="20">
+                        <Grid ColumnSpacing="20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
                             <c:AvatarView Size="128" AvatarId="{x:Bind Vm.AvatarBase, Mode=OneWay}" Card="{x:Bind Vm.State.MyCard, Mode=OneWay}" />
-                            <StackPanel VerticalAlignment="Center" Spacing="4" MinWidth="0">
-                                <TextBlock Text="{x:Bind Vm.State.Profile.DisplayName, Mode=OneWay}" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Text="{x:Bind Vm.State.Profile.DisplayName, Mode=OneWay}" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" TextWrapping="Wrap" />
                                 <TextBlock Text="{x:Bind Vm.State.LevelText, Mode=OneWay}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="18" />
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <FontIcon Glyph="&#xE945;" Foreground="{ThemeResource LunaStreakBrush}" FontSize="16" />
@@ -27,7 +31,7 @@
                                     <TextBlock Text="streak" Style="{StaticResource LunaMutedTextStyle}" />
                                 </StackPanel>
                             </StackPanel>
-                        </StackPanel>
+                        </Grid>
                         <ProgressBar Value="{x:Bind Vm.State.LevelProgressPercent, Mode=OneWay}" Maximum="100" MinHeight="16" />
                         <TextBlock Text="{x:Bind Vm.LevelSummary, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" />
                         <TextBlock Text="Player card" Style="{StaticResource LunaSectionTitleTextStyle}" />
@@ -42,6 +46,8 @@
                 <Border Style="{StaticResource LunaCardStyle}">
                     <StackPanel Spacing="8">
                         <TextBlock Text="XP history" Style="{StaticResource LunaSectionTitleTextStyle}" Margin="0" />
+                        <TextBlock Text="No XP yet. Complete a quest on your Week page to earn your first points." Style="{StaticResource LunaMutedTextStyle}" TextWrapping="Wrap"
+                                   Visibility="{x:Bind Vm.HasNoHistory, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
                         <ItemsControl ItemsSource="{x:Bind Vm.History}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:XpHistoryItem">

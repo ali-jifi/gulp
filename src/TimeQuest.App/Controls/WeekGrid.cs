@@ -29,7 +29,7 @@ public sealed class WeekGrid : Grid
     private const double ResizeZone = 8;
     private const double DragThreshold = 4;
     /// <summary>Narrower windows scroll horizontally instead of truncating titles to a few letters.</summary>
-    public const double MinColumnWidth = 96;
+    public const double MinColumnWidth = 80;
 
     private readonly TranslateTransform _headerShift = new();
     private readonly Canvas _header = new() { Height = HeaderHeight };
@@ -86,7 +86,17 @@ public sealed class WeekGrid : Grid
         _canvas.PointerReleased += Canvas_PointerReleased;
         _canvas.PointerCanceled += (_, _) => CancelDrag();
         _canvas.PointerCaptureLost += (_, _) => CancelDrag();
-        Loaded += (_, _) => _scroll.ChangeView(null, Math.Max(0, 7 * HourHeight), null, true);
+        Loaded += (_, _) => ScrollToNow();
+    }
+
+    /// <summary>Shows the current time (from two hours before) and today's column; other weeks open at 07:00.</summary>
+    private void ScrollToNow()
+    {
+        var todayIndex = DateOnly.FromDateTime(_nowLocal.DateTime).DayNumber - _weekStart.DayNumber;
+        var inWeek = todayIndex is >= 0 and < 7;
+        var hour = inWeek ? Math.Max(0, _nowLocal.Hour - 2) : 7;
+        double? x = inWeek ? Math.Max(0, (todayIndex - 1) * ColumnWidth) : null;
+        _scroll.ChangeView(x, hour * HourHeight, null, true);
     }
 
     /// <param name="warned">Blocks to outline (overlaps).</param>

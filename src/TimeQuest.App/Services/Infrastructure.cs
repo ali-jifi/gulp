@@ -6,7 +6,8 @@ namespace TimeQuest.App.Services;
 public static class AppPaths
 {
     public static string DataDir { get; } = Directory.CreateDirectory(
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TimeQuest")).FullName;
+        Environment.GetEnvironmentVariable("TIMEQUEST_DATA_DIR") is { Length: > 0 } dir ? dir
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TimeQuest")).FullName;
 
     public static string LogFile => Path.Combine(DataDir, "timequest.log");
     public static string SessionFile => Path.Combine(DataDir, "session.bin");

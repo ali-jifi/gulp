@@ -25,6 +25,7 @@ public sealed partial class ProfileViewModel(IProfileService profiles, AppState 
     [ObservableProperty] public partial string? Message { get; set; }
     [ObservableProperty] public partial string? Error { get; set; }
     [ObservableProperty] public partial string LevelSummary { get; set; } = "";
+    [ObservableProperty] public partial bool HasNoHistory { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
@@ -86,6 +87,7 @@ public sealed partial class ProfileViewModel(IProfileService profiles, AppState 
             History.Clear();
             foreach (var e in await profiles.GetXpHistoryAsync())
                 History.Add(new XpHistoryItem(TimeZones.ToLocal(e.CreatedAt, zone).ToString("ddd d MMM HH:mm"), Describe(e.Kind), $"+{e.Amount}"));
+            HasNoHistory = History.Count == 0;
         }
         catch (Exception ex)
         {

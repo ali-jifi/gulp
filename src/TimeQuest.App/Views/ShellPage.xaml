@@ -94,8 +94,8 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" Spacing="2">
                     <Button x:Name="PaneToggle" Style="{StaticResource LunaToolbarButtonStyle}" Click="PaneToggle_Click"
-                            ToolTipService.ToolTip="Show or hide the task pane" AutomationProperties.Name="Task pane">
-                        <FontIcon x:Name="PaneGlyph" Glyph="&#xE76B;" FontSize="14" Foreground="{ThemeResource LunaIconBlueBrush}" />
+                            ToolTipService.ToolTip="Show or hide the task pane" AutomationProperties.Name="Task pane" Margin="0,0,6,0">
+                        <FontIcon x:Name="PaneGlyph" Glyph="&#xE700;" FontSize="14" Foreground="{ThemeResource LunaIconBlueBrush}" />
                     </Button>
                     <Button x:Name="BackButton" Style="{StaticResource LunaToolbarButtonStyle}" Click="Back_Click"
                             IsEnabled="{x:Bind ContentFrame.CanGoBack, Mode=OneWay}" ToolTipService.ToolTip="Back" AutomationProperties.Name="Back">

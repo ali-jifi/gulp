@@ -30,10 +30,10 @@
         </StackPanel>
 
         <StackPanel Grid.Row="1" Spacing="6">
-            <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Title="Couldn't save" Message="{x:Bind Vm.Error, Mode=OneWay}" />
-            <InfoBar IsOpen="{x:Bind Vm.OverlapWarning, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Warning" Title="Overlap" Message="{x:Bind Vm.OverlapWarning, Mode=OneWay}" IsClosable="False" />
-            <InfoBar IsOpen="{x:Bind Vm.ScreenTimeWarning, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Warning" Title="Screen time" Message="{x:Bind Vm.ScreenTimeWarning, Mode=OneWay}" IsClosable="False" />
-            <InfoBar IsOpen="{x:Bind Vm.HasNoBlocks, Mode=OneWay}" Severity="Informational" Title="Your week is empty" IsClosable="False"
+            <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Visibility="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToVisibility}}" Severity="Error" Title="Couldn't save" Message="{x:Bind Vm.Error, Mode=OneWay}" />
+            <InfoBar IsOpen="{x:Bind Vm.OverlapWarning, Mode=OneWay, Converter={StaticResource NullToBool}}" Visibility="{x:Bind Vm.OverlapWarning, Mode=OneWay, Converter={StaticResource NullToVisibility}}" Severity="Warning" Title="Overlap" Message="{x:Bind Vm.OverlapWarning, Mode=OneWay}" IsClosable="False" />
+            <InfoBar IsOpen="{x:Bind Vm.ScreenTimeWarning, Mode=OneWay, Converter={StaticResource NullToBool}}" Visibility="{x:Bind Vm.ScreenTimeWarning, Mode=OneWay, Converter={StaticResource NullToVisibility}}" Severity="Warning" Title="Screen time" Message="{x:Bind Vm.ScreenTimeWarning, Mode=OneWay}" IsClosable="False" />
+            <InfoBar IsOpen="{x:Bind Vm.HasNoBlocks, Mode=OneWay}" Visibility="{x:Bind Vm.HasNoBlocks, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" Severity="Informational" Title="Your week is empty" IsClosable="False"
                      Message="Pick a template to fill it in seconds, or click the calendar to add your own blocks.">
                 <InfoBar.ActionButton>
                     <Button Content="Browse templates" Click="Templates_Click" />

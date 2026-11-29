@@ -17,6 +17,8 @@
                         <Setter Target="SeasonBox.(Grid.Row)" Value="0" />
                         <Setter Target="SeasonBox.(Grid.Column)" Value="1" />
                         <Setter Target="SecondColumn.Width" Value="*" />
+                        <Setter Target="CardGrid.ColumnSpacing" Value="16" />
+                        <Setter Target="CardGrid.RowSpacing" Value="0" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Narrow">
@@ -53,7 +55,7 @@
             </StackPanel>
 
             <StackPanel Spacing="12" Visibility="{x:Bind Vm.HasData, Mode=OneWay}">
-                <Grid ColumnSpacing="16" RowSpacing="12">
+                <Grid x:Name="CardGrid" RowSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition x:Name="SecondColumn" Width="0" />

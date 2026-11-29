@@ -28,6 +28,9 @@ public sealed partial class ShellPage : Page
     };
 
     private const double PaneWidth = 176;
+    private const double NarrowWidth = 900;
+    private bool _narrow;
+    private bool _paneOpenWhileNarrow;
     private readonly LocalSettings _settings = App.Get<LocalSettings>();
     private bool _checkingPrompts;
     private DateOnly _sleepDate;
@@ -39,6 +42,7 @@ public sealed partial class ShellPage : Page
         _nav.Content = ContentFrame;
         _nav.ContentNavigated += (_, page) => SyncSelection(page);
         Current = this;
+        SizeChanged += Shell_SizeChanged;
         ApplyPane();
     }
 
@@ -52,17 +56,30 @@ public sealed partial class ShellPage : Page
 
     private void PaneToggle_Click(object sender, RoutedEventArgs e)
     {
-        _settings.TaskPaneCollapsed = !_settings.TaskPaneCollapsed;
-        _settings.Save();
+        if (_narrow) _paneOpenWhileNarrow = !_paneOpenWhileNarrow;
+        else
+        {
+            _settings.TaskPaneCollapsed = !_settings.TaskPaneCollapsed;
+            _settings.Save();
+        }
+        ApplyPane();
+    }
+
+    /// <summary>Narrow windows hide the pane automatically (without changing the saved choice) so pages get the width.</summary>
+    private void Shell_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var narrow = e.NewSize.Width < NarrowWidth;
+        if (narrow == _narrow) return;
+        _narrow = narrow;
+        _paneOpenWhileNarrow = false;
         ApplyPane();
     }
 
     private void ApplyPane()
     {
-        var collapsed = _settings.TaskPaneCollapsed;
+        var collapsed = _narrow ? !_paneOpenWhileNarrow : _settings.TaskPaneCollapsed;
         PaneColumn.Width = new GridLength(collapsed ? 0 : PaneWidth);
         TaskPane.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-        PaneGlyph.Glyph = collapsed ? "" : "";
         ToolTipService.SetToolTip(PaneToggle, collapsed ? "Show the task pane" : "Hide the task pane");
     }
 

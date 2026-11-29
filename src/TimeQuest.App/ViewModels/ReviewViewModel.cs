@@ -52,7 +52,18 @@ public sealed partial class ReviewViewModel(IAiScheduleService ai, AppState stat
     [NotifyCanExecuteChangedFor(nameof(NextWeekCommand), nameof(PreviousWeekCommand), nameof(SuggestCommand))]
     public partial bool IsBusy { get; set; }
 
-    [ObservableProperty] public partial bool HasReview { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowDetails), nameof(ShowEmpty))]
+    public partial bool HasReview { get; set; }
+
+    /// <summary>No quests, ratings, sleep or check-in: show one friendly message instead of empty charts.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowDetails), nameof(ShowEmpty))]
+    public partial bool IsEmptyWeek { get; set; }
+
+    [ObservableProperty] public partial bool HasFlags { get; set; }
+    public bool ShowDetails => HasReview && !IsEmptyWeek;
+    public bool ShowEmpty => HasReview && IsEmptyWeek;
     [ObservableProperty] public partial string? Error { get; set; }
     [ObservableProperty] public partial bool IsOffline { get; set; }
     [ObservableProperty] public partial string? Burnout { get; set; }
@@ -206,6 +217,8 @@ public sealed partial class ReviewViewModel(IAiScheduleService ai, AppState stat
             if (flag.Code == "burnout_risk") Burnout = $"Burnout risk: {flag.Detail}. Consider a lighter week with more sleep and recovery.";
             else Flags.Add(new FlagItem(FlagTitle(flag), flag.Detail));
         }
+        HasFlags = Flags.Count > 0;
+        IsEmptyWeek = c.Total == 0 && f.Count == 0 && r.Sleep.Nights == 0 && r.Checkin is null;
     }
 
     private static string FlagTitle(ReviewFlag f) => f.Code switch

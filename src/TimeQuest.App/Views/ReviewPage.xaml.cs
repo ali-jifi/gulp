@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Navigation;
+using TimeQuest.App.Services;
 using TimeQuest.App.ViewModels;
 using TimeQuest.Core.Rules;
 
@@ -34,8 +35,10 @@ public sealed partial class ReviewPage : Page
 
     private void UpdateButtons()
     {
-        SleepButton.IsEnabled = CheckinButton.IsEnabled = !Vm.IsOffline;
+        SleepButton.IsEnabled = CheckinButton.IsEnabled = EmptySleepButton.IsEnabled = EmptyCheckinButton.IsEnabled = !Vm.IsOffline;
     }
+
+    private void Week_Click(object sender, RoutedEventArgs e) => App.Get<Navigator>().To(typeof(WeekPage));
 
     /// <summary>Two columns of group boxes, stacked into one on narrow windows.</summary>
     private void ApplyLayout(double width)

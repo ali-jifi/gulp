@@ -43,9 +43,9 @@
                 </Button>
             </StackPanel>
 
-            <InfoBar IsOpen="{x:Bind Vm.IsOffline, Mode=OneWay}" Severity="Warning" IsClosable="False" Title="You're offline"
+            <InfoBar IsOpen="{x:Bind Vm.IsOffline, Mode=OneWay}" Visibility="{x:Bind Vm.IsOffline, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" Severity="Warning" IsClosable="False" Title="You're offline"
                      Message="The weekly review, check-ins and suggestions need a connection. Showing the last copy on this device, if any." />
-            <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Title="Couldn't load the review" Message="{x:Bind Vm.Error, Mode=OneWay}" />
+            <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Visibility="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToVisibility}}" Severity="Error" Title="Couldn't load the review" Message="{x:Bind Vm.Error, Mode=OneWay}" />
 
             <!-- Burnout risk: the most important flag, shown first and larger -->
             <Border Style="{StaticResource LunaBalloonStyle}" BorderBrush="{ThemeResource LunaDangerBrush}" BorderThickness="2" Padding="14,10"
@@ -62,7 +62,7 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            <ItemsControl ItemsSource="{x:Bind Vm.Flags}">
+            <ItemsControl ItemsSource="{x:Bind Vm.Flags}" Visibility="{x:Bind Vm.HasFlags, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:FlagItem">
                         <Border Style="{StaticResource LunaBalloonStyle}" Margin="0,0,0,6">
@@ -81,7 +81,20 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <Grid x:Name="Columns" ColumnSpacing="16" RowSpacing="12" Visibility="{x:Bind Vm.HasReview, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.ShowEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Nothing to review for this week" Style="{StaticResource LunaSectionTitleTextStyle}" Margin="0" />
+                    <TextBlock Text="Once you have quests this week, your completion, training time, sleep and how you felt will show up here. Use Previous to look at an earlier week."
+                               Style="{StaticResource LunaMutedTextStyle}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                        <Button Content="Plan my week" Style="{StaticResource AccentButtonStyle}" Click="Week_Click" />
+                        <Button x:Name="EmptySleepButton" Content="Log sleep..." Click="LogSleep_Click" />
+                        <Button x:Name="EmptyCheckinButton" Content="Weekly check-in..." Click="Checkin_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid x:Name="Columns" ColumnSpacing="16" RowSpacing="12" Visibility="{x:Bind Vm.ShowDetails, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition x:Name="RightColumn" Width="*" />
@@ -194,7 +207,7 @@
             </Grid>
 
             <!-- Adaptive suggestions -->
-            <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.HasReview, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource LunaCardStyle}" Visibility="{x:Bind Vm.ShowDetails, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

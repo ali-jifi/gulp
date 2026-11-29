@@ -96,7 +96,8 @@ function rules(p: PlannerProfile): string {
 - Per weekday, the athlete's own blocks must fit in available_minutes_per_day for that day (minus minutes of locked blocks that day). A day with 0 minutes gets no blocks.
 - Per weekday, Game + Mechanics + Review minutes (including locked blocks) must not exceed ${p.daily_screen_cap_min}.
 - The week must contain at least one Physical and at least one Recovery block. At most ${MAX_OWN_BLOCKS} blocks.
-- Every guideline id you cite must come from the list below.`;
+- Every guideline id you cite must come from the list below.
+- Write titles and text without em dashes or en dashes. Titles are plain, like "Long aerobic run" (the category is shown separately).`;
 }
 
 function guidelineList(): string {

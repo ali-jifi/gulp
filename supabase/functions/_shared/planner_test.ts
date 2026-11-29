@@ -5,6 +5,7 @@ import {
   generateAdaptation,
   generateInitial,
   parseAdaptiveOutput,
+  noDashes,
   parseInitialOutput,
 } from "./planner.ts";
 import { ADAPTIVE_FORMAT, INITIAL_FORMAT } from "./prompts.ts";
@@ -221,4 +222,10 @@ Deno.test("generateAdaptation re-prompts when a coach block is touched and fills
     duration_min: 90,
   });
   assert(m.calls[0][1].content.includes('"locked":true'));
+});
+
+Deno.test("noDashes turns em/en dashes into a colon in titles and a comma in prose", () => {
+  assertEquals(noDashes("Physical \u2013 Long Aerobic Run", ": "), "Physical: Long Aerobic Run");
+  assertEquals(noDashes("Rest well \u2014 it helps recovery"), "Rest well, it helps recovery");
+  assertEquals(noDashes("Decision-making review", ": "), "Decision-making review");
 });

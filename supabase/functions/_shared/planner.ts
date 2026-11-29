@@ -35,7 +35,10 @@ export interface ProposedChange extends Change {
 }
 
 const MAX_TEXT = 300;
-const clip = (s: unknown, max = MAX_TEXT) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ").slice(0, max) : "");
+/** The UI uses no em or en dashes: ", " in prose, ": " in titles ("Physical - Run" style titles become "Physical: Run"). */
+export const noDashes = (s: string, sep = ", ") => s.replace(/\s*[–—]\s*/g, sep);
+const clip = (s: unknown, max = MAX_TEXT, sep = ", ") =>
+  typeof s === "string" ? noDashes(s.trim().replace(/\s+/g, " "), sep).slice(0, max) : "";
 
 export function parseJsonContent(content: string): unknown {
   const text = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
@@ -60,7 +63,7 @@ function parsePlanBlock(raw: unknown, where: string, errors: string[]): PlanBloc
     return null;
   }
   return {
-    title: clip(o.title, 80),
+    title: clip(o.title, 80, ": "),
     category: o.category as Category,
     weekday: o.weekday,
     start_time: o.start_time.trim(),
