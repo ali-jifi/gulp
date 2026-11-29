@@ -1,4 +1,4 @@
-import { getCaller, getCoachedTeam, getTeamMembers } from "../_shared/auth.ts";
+import { getCaller, getManagedTeam } from "../_shared/auth.ts";
 import { boolField, HttpError, json, must, readBody, serve, uuidField } from "../_shared/http.ts";
 import { admin } from "../_shared/supabase.ts";
 
@@ -9,10 +9,11 @@ serve("POST", async (req) => {
   const userId = uuidField(body, "user_id", true);
   const replaceExisting = boolField(body, "replace_existing", true);
 
-  const team = await getCoachedTeam(caller.id);
-  if (!team) throw new HttpError(403, "forbidden", "Only a team's coach can assign templates");
+  const ctx = await getManagedTeam(caller.id);
+  if (!ctx) throw new HttpError(403, "forbidden", "Only a team's coach or assistants can assign templates");
+  const team = ctx.team;
 
-  const members = (await getTeamMembers(team.id)).map((m) => m.id);
+  const members = ctx.members.map((m) => m.id);
   const targets = userId ? [userId] : members;
   if (userId && !members.includes(userId)) throw new HttpError(404, "not_found", "User is not on your team");
   if (targets.length === 0) throw new HttpError(409, "conflict", "Your team has no members yet");

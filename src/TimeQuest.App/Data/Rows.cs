@@ -13,7 +13,8 @@ public sealed class ProfileRow : BaseModel
 {
     [PrimaryKey("id", true)] public Guid Id { get; set; }
     [Column("display_name")] public string DisplayName { get; set; } = "";
-    [Column("role")] public string Role { get; set; } = "athlete";
+    // Never written by the client: role changes go through team-action set_account_role.
+    [Column("role", ignoreOnInsert: true, ignoreOnUpdate: true)] public string Role { get; set; } = "athlete";
     [Column("timezone")] public string Timezone { get; set; } = "UTC";
     [Column("avatar_base")] public int AvatarBase { get; set; } = 1;
     [Column("break_every_min")] public int BreakEveryMin { get; set; } = Defaults.BreakEveryMin;
@@ -159,4 +160,15 @@ public sealed class TeamDirectoryRow : BaseModel
     [Column("avatar_base")] public int AvatarBase { get; set; } = 1;
     [Column("role")] public string Role { get; set; } = "athlete";
     [Column("is_coach")] public bool IsCoach { get; set; }
+}
+
+/// <summary>announcements row as delivered by Realtime (inserts for the user's team).</summary>
+[Table("announcements")]
+public sealed class AnnouncementRow : BaseModel
+{
+    [PrimaryKey("id", false)] public Guid Id { get; set; }
+    [Column("team_id")] public Guid TeamId { get; set; }
+    [Column("author_id")] public Guid AuthorId { get; set; }
+    [Column("body")] public string Body { get; set; } = "";
+    [Column("created_at")] public DateTimeOffset CreatedAt { get; set; }
 }

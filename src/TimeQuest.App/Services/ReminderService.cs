@@ -127,6 +127,19 @@ public sealed class ReminderService(LocalCache cache, LocalSettings settings, IA
             .Show();
     }
 
+    /// <summary>Immediate toast for a teammate's announcement; clicking it just opens the app.</summary>
+    public static void ShowAnnouncement(string author, string body)
+    {
+        try
+        {
+            new ToastContentBuilder().AddArgument("action", "Announcement").AddText($"{author} posted to your team").AddText(body).Show();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Announcement toast failed", ex);
+        }
+    }
+
     public void ClearToasts()
     {
         try

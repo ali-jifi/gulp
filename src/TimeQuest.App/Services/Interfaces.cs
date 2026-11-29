@@ -26,6 +26,8 @@ public interface IProfileService
     Task<Profile> GetProfileAsync();
     Task<Profile> UpdateProfileAsync(Profile profile);
     Task<Stats> GetStatsAsync();
+    /// <summary>The user's player card from the last my-stats / cosmetics read (null before the server sends cards).</summary>
+    PlayerCard? CachedCard();
     Task<IReadOnlyList<XpEvent>> GetXpHistoryAsync(int limit = 50);
 }
 

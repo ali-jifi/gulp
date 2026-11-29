@@ -23,6 +23,7 @@ public sealed partial class ShellPage : Page
         ["Review"] = typeof(ReviewPage),
         ["Team"] = typeof(TeamPage),
         ["Templates"] = typeof(TemplatesPage),
+        ["Locker"] = typeof(LockerPage),
         ["Profile"] = typeof(ProfilePage),
     };
 
@@ -211,7 +212,7 @@ public sealed partial class ShellPage : Page
     {
         var tag = Pages.FirstOrDefault(p => p.Value == page).Key;
         if (tag is null) return;
-        foreach (var link in new[] { WeekLink, ReviewLink, TeamLink, TemplatesLink, ProfileLink })
+        foreach (var link in new[] { WeekLink, ReviewLink, TeamLink, TemplatesLink, LockerLink, ProfileLink })
             link.FontWeight = (string)link.Tag == tag ? FontWeights.Bold : FontWeights.Normal;
     }
 }

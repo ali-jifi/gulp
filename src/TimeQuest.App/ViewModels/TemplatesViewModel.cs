@@ -45,7 +45,9 @@ public sealed partial class TemplatesViewModel(ITemplateService templates, ITeam
     [ObservableProperty] public partial bool IsBusy { get; set; }
 
     public bool IsCoach => state.IsCoach;
-    public bool CanAssign => state.IsCoach && state.Team is not null;
+    /// <summary>The team owner (coach) and assistants can assign templates.</summary>
+    private bool CanManageTeam => state.IsCoach || state.TeamRole == TeamRole.Assistant;
+    public bool CanAssign => CanManageTeam && state.Team is not null;
 
     public async Task LoadAsync()
     {
@@ -54,7 +56,7 @@ public sealed partial class TemplatesViewModel(ITemplateService templates, ITeam
         try
         {
             Targets.Clear();
-            if (IsCoach)
+            if (CanManageTeam)
             {
                 state.Team ??= await teams.GetMyTeamAsync();
                 if (state.Team is not null)

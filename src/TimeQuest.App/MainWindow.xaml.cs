@@ -42,6 +42,10 @@ public sealed partial class MainWindow : Window
         App.Get<AppState>().AttachDispatcher(DispatcherQueue);
         App.Get<ReminderService>().ReminderDue += (_, r) => ShellPage.Current?.ShowReminder(r);
         ToastNotificationManagerCompat.OnActivated += e => DispatcherQueue.TryEnqueue(() => _ = HandleToastAsync(e.Argument));
+        WeakReferenceMessenger.Default.Register<MainWindow, AnnouncementPostedMessage>(this, (w, m) =>
+        {
+            if (!m.Mine) w.DispatcherQueue.TryEnqueue(() => ShellPage.Current?.ShowMessage($"{m.AuthorName} posted to your team", m.Body, InfoBarSeverity.Informational));
+        });
     }
 
     public void Start()

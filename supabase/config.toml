@@ -111,3 +111,15 @@ verify_jwt = true
 
 [functions.respond-proposal]
 verify_jwt = true
+
+[functions.team-hub]
+verify_jwt = true
+
+[functions.team-action]
+verify_jwt = true
+
+[functions.cosmetics]
+verify_jwt = true
+
+[functions.cosmetics-action]
+verify_jwt = true

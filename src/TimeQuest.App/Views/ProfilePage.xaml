@@ -17,8 +17,8 @@
                 <Border Style="{StaticResource LunaCardStyle}">
                     <StackPanel Spacing="12">
                         <StackPanel Orientation="Horizontal" Spacing="20">
-                            <c:AvatarView Size="128" AvatarId="{x:Bind Vm.AvatarBase, Mode=OneWay}" Level="{x:Bind Vm.State.Level, Mode=OneWay}" />
-                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                            <c:AvatarView Size="128" AvatarId="{x:Bind Vm.AvatarBase, Mode=OneWay}" Card="{x:Bind Vm.State.MyCard, Mode=OneWay}" />
+                            <StackPanel VerticalAlignment="Center" Spacing="4" MinWidth="0">
                                 <TextBlock Text="{x:Bind Vm.State.Profile.DisplayName, Mode=OneWay}" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
                                 <TextBlock Text="{x:Bind Vm.State.LevelText, Mode=OneWay}" Foreground="{ThemeResource LunaBlueTextBrush}" FontSize="18" />
                                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -30,14 +30,12 @@
                         </StackPanel>
                         <ProgressBar Value="{x:Bind Vm.State.LevelProgressPercent, Mode=OneWay}" Maximum="100" MinHeight="16" />
                         <TextBlock Text="{x:Bind Vm.LevelSummary, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" />
-                        <TextBlock Text="Cosmetics" Style="{StaticResource LunaSectionTitleTextStyle}" />
-                        <ItemsControl ItemsSource="{x:Bind Vm.Cosmetics}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:CosmeticItem">
-                                    <TextBlock Text="{x:Bind Text}" Opacity="{x:Bind Opacity}" Margin="0,2" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <TextBlock Text="Player card" Style="{StaticResource LunaSectionTitleTextStyle}" />
+                        <c:PlayerCardView Card="{x:Bind Vm.State.MyCard, Mode=OneWay}" AvatarSize="48" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Open Locker" Click="Locker_Click" />
+                            <TextBlock Text="Frames, banners, badges and titles." Style="{StaticResource LunaMutedTextStyle}" VerticalAlignment="Center" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 

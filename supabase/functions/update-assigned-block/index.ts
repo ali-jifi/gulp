@@ -1,4 +1,4 @@
-import { getCaller, getCoachedTeam, getTeamMembers } from "../_shared/auth.ts";
+import { getCaller, getManagedTeam } from "../_shared/auth.ts";
 import { boolField, HttpError, json, must, readBody, serve, uuidField } from "../_shared/http.ts";
 import { admin } from "../_shared/supabase.ts";
 
@@ -60,9 +60,9 @@ serve("POST", async (req) => {
   const applyToTeam = boolField(body, "apply_to_team", false);
   const changes = parseChanges(body.changes);
 
-  const team = await getCoachedTeam(caller.id);
-  if (!team) throw new HttpError(403, "forbidden", "Only a team's coach can edit assigned blocks");
-  const members = (await getTeamMembers(team.id)).map((m) => m.id);
+  const ctx = await getManagedTeam(caller.id);
+  if (!ctx) throw new HttpError(403, "forbidden", "Only a team's coach or assistants can edit assigned blocks");
+  const members = ctx.members.map((m) => m.id);
 
   const block = must(await admin.from("schedule_blocks").select("*").eq("id", blockId).maybeSingle());
   if (!block || !members.includes(block.user_id)) throw new HttpError(404, "not_found", "Block not found on your team");

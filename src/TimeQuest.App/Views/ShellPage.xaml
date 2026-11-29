@@ -16,17 +16,12 @@
         <Border x:Name="TaskPane" Background="{ThemeResource LunaTaskPaneBrush}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="12" Padding="8,12,8,16">
-                    <c:TaskPanel Header="{x:Bind State.Profile.DisplayName, Mode=OneWay}" Style="{StaticResource LunaTaskPanelSpecialStyle}">
+                    <c:TaskPanel Header="Player" Style="{StaticResource LunaTaskPanelSpecialStyle}">
                         <StackPanel Spacing="6">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:AvatarView Size="48" AvatarId="{x:Bind State.Profile.AvatarBase, Mode=OneWay}" Level="{x:Bind State.Level, Mode=OneWay}" />
-                                <StackPanel VerticalAlignment="Center" Spacing="2">
-                                    <TextBlock Text="{x:Bind State.LevelText, Mode=OneWay}" FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource LunaHeadingBrush}" />
-                                    <StackPanel Orientation="Horizontal" Spacing="4" ToolTipService.ToolTip="Daily streak (days at 70%+ completion)">
-                                        <FontIcon Glyph="&#xE945;" Foreground="{ThemeResource LunaStreakBrush}" FontSize="13" />
-                                        <TextBlock Text="{x:Bind State.StreakText, Mode=OneWay}" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </StackPanel>
+                            <c:PlayerCardView Card="{x:Bind State.MyCard, Mode=OneWay}" AvatarSize="48" />
+                            <StackPanel Orientation="Horizontal" Spacing="4" ToolTipService.ToolTip="Daily streak (days at 70%+ completion)">
+                                <FontIcon Glyph="&#xE945;" Foreground="{ThemeResource LunaStreakBrush}" FontSize="13" />
+                                <TextBlock Text="{x:Bind State.StreakText, Mode=OneWay}" VerticalAlignment="Center" />
                             </StackPanel>
                             <ProgressBar Value="{x:Bind State.LevelProgressPercent, Mode=OneWay}" Maximum="100" />
                             <TextBlock Text="{x:Bind State.XpText, Mode=OneWay}" Style="{StaticResource LunaCaptionTextStyle}" />
@@ -62,6 +57,12 @@
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <FontIcon Glyph="&#xE716;" FontSize="14" Foreground="{ThemeResource LunaIconGreenBrush}" />
                                     <TextBlock Text="Team" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="LockerLink" Tag="Locker" AutomationProperties.Name="Locker" Style="{StaticResource LunaTaskLinkStyle}" Click="NavLink_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE719;" FontSize="14" Foreground="{ThemeResource LunaIconGoldBrush}" />
+                                    <TextBlock Text="Locker" />
                                 </StackPanel>
                             </Button>
                             <Button x:Name="ProfileLink" Tag="Profile" AutomationProperties.Name="Profile" Style="{StaticResource LunaTaskLinkStyle}" Click="NavLink_Click">

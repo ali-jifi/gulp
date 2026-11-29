@@ -51,7 +51,7 @@ public sealed record BlockJson(
 public sealed record CompleteQuestResponse(QuestJson Quest, IReadOnlyList<XpAward> XpAwarded, int XpTotalAwarded, Stats Stats);
 public sealed record SkipQuestResponse(QuestJson Quest);
 public sealed record AckBreakResponse(Guid QuestId, IReadOnlyList<XpAward> XpAwarded, int XpTotalAwarded, Stats Stats);
-public sealed record MyStatsResponse(Stats Stats);
+public sealed record MyStatsResponse(Stats Stats, PlayerCard? Card = null);
 public sealed record ApplyTemplateResponse(Guid TemplateId, IReadOnlyList<BlockJson> Blocks);
 public sealed record AssignedCount(Guid UserId, int BlocksCreated);
 public sealed record AssignTemplateResponse(Guid TemplateId, Guid TeamId, IReadOnlyList<AssignedCount> Assigned, int BlocksCreated);
@@ -61,13 +61,17 @@ public sealed record TeamJson(Guid Id, string Name, Guid? CoachId = null, string
 public sealed record CreateTeamResponse(TeamJson Team);
 public sealed record JoinTeamResponse(TeamJson Team, DateTimeOffset JoinedAt);
 
-public sealed record LeaderboardEntry(int Rank, Guid UserId, string DisplayName, int AvatarBase, int Level, int WeeklyXp, int StreakDays);
+public sealed record LeaderboardEntry(int Rank, Guid UserId, string DisplayName, int AvatarBase, int Level, int WeeklyXp, int StreakDays, PlayerCard? Card = null)
+{
+    /// <summary>The server card, or a plain one for servers that predate cards.</summary>
+    public PlayerCard PlayerCard => Card ?? new PlayerCard(UserId, DisplayName, AvatarBase, Level);
+}
 public sealed record LeaderboardResponse(TeamJson Team, IReadOnlyList<LeaderboardEntry> Entries);
 
 public sealed record TeamDay(string Date, int Weekday, int Total, int Completed, int Skipped, int Missed, int Scheduled, int? CompletionPct);
 public sealed record TeamAthlete(
     Guid UserId, string DisplayName, int AvatarBase, int Level, int WeeklyXp, int StreakDays,
-    int WeekTotal, int WeekCompleted, int? WeekCompletionPct, IReadOnlyList<TeamDay> Days);
+    int WeekTotal, int WeekCompleted, int? WeekCompletionPct, IReadOnlyList<TeamDay> Days, PlayerCard? Card = null);
 public sealed record TeamWeekResponse(TeamJson Team, string WeekStart, IReadOnlyList<string> Dates, IReadOnlyList<TeamAthlete> Athletes, IReadOnlyList<LeaderboardEntry> Leaderboard);
 
 public sealed record ApiErrorBody(ApiError Error);

@@ -35,6 +35,7 @@
                   LunaStartButtonStyle (green "Start" call to action: white bold italic text)
                   LunaToolbarButtonStyle (flat; raised on hover), LunaTaskLinkStyle (task-pane link)
                   LunaCaptionButtonStyle / LunaCaptionCloseButtonStyle (title-bar buttons)
+      Tabs        LunaTabStyle (RadioButton: XP property-sheet tab over a LunaCardStyle panel)
       Implicit    ToolTip, InfoBar (balloon tip), ProgressBar (green segmented XP bar), FlyoutPresenter,
                   ContentDialog (XP window chrome), TextBox/ComboBox/CheckBox/RadioButton/ListView via lightweight resources
                   at the end of each theme dictionary.
@@ -1567,6 +1568,67 @@
         </Setter>
     </Style>
     <Style TargetType="ContentDialog" BasedOn="{StaticResource LunaContentDialogStyle}" />
+
+    <!-- XP property-sheet tab: a RadioButton (same GroupName per strip) placed right above a LunaCardStyle panel. Give the strip
+         Canvas.ZIndex="1" so the selected tab's bottom covers the panel's top border. -->
+    <Style x:Key="LunaTabStyle" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{ThemeResource LunaTextBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource LunaFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="10,4,10,5" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Margin" Value="0,0,2,-1" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="Root" Margin="0,2,0,0" Background="Transparent">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverLine.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverLine.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource LunaPanelBrush}" />
+                                        <Setter Target="SelectedLine.Opacity" Value="1" />
+                                        <Setter Target="Root.Margin" Value="0" />
+                                        <Setter Target="ContentPresenter.FontWeight" Value="Bold" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Indeterminate" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Face" Background="{ThemeResource LunaToolbarBrush}" BorderBrush="{ThemeResource LunaPanelBorderBrush}"
+                                BorderThickness="1,1,1,0" CornerRadius="3,3,0,0">
+                            <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                                              HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                        </Border>
+                        <Border x:Name="HoverLine" Height="3" VerticalAlignment="Top" CornerRadius="3,3,0,0" Background="{ThemeResource LunaHotDarkBrush}" Opacity="0" />
+                        <Border x:Name="SelectedLine" Height="3" VerticalAlignment="Top" CornerRadius="3,3,0,0" Background="{ThemeResource LunaHotBrush}" Opacity="0" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- ===================== Legacy aliases (pre-Luna markup); prefer Luna* keys ===================== -->
     <Style x:Key="TqCard" TargetType="Border" BasedOn="{StaticResource LunaCardStyle}" />

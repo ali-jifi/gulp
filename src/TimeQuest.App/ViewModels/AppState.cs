@@ -32,12 +32,20 @@ public sealed partial class AppState : ObservableObject, IRecipient<ScheduleChan
         WeakReferenceMessenger.Default.Register(this);
     }
 
-    [ObservableProperty] public partial Profile? Profile { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MyCard))]
+    public partial Profile? Profile { get; set; }
+
     [ObservableProperty] public partial TeamInfo? Team { get; set; }
+
+    /// <summary>The user's card from my-stats / cosmetics (equipped items, season tier, team role); null on older servers.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MyCard), nameof(TeamRole))]
+    public partial PlayerCard? ServerCard { get; set; }
     [ObservableProperty] public partial bool IsOffline { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Level), nameof(LevelText), nameof(XpText), nameof(LevelProgressPercent), nameof(StreakText), nameof(Cosmetics))]
+    [NotifyPropertyChangedFor(nameof(Level), nameof(LevelText), nameof(XpText), nameof(LevelProgressPercent), nameof(StreakText), nameof(MyCard))]
     public partial Stats Stats { get; set; } = Stats.Empty;
 
     /// <summary>Raised after quests were reloaded (local change or Realtime), so open pages can refresh.</summary>
@@ -50,7 +58,11 @@ public sealed partial class AppState : ObservableObject, IRecipient<ScheduleChan
     public string XpText => $"{Stats.TotalXp - Progress.LevelStartXp} / {Progress.XpSpanOfLevel} XP";
     public double LevelProgressPercent => Progress.Progress * 100;
     public string StreakText => Stats.StreakDays == 1 ? "1 day" : $"{Stats.StreakDays} days";
-    public IReadOnlyList<CosmeticSlot> Cosmetics => Leveling.UnlockedCosmetics(Progress.Level);
+    public TeamRole? TeamRole => ServerCard?.Role ?? (Team?.IsCoach == true ? Core.Models.TeamRole.Owner : null);
+
+    /// <summary>Card for the task pane and profile: local name/avatar/level over the server's equipped items.</summary>
+    public PlayerCard? MyCard => Profile is not { } p ? null
+        : (ServerCard ?? new PlayerCard(p.Id, p.DisplayName, p.AvatarBase, Level)) with { DisplayName = p.DisplayName, AvatarBase = p.AvatarBase, Level = Level };
     public TimeZoneInfo TimeZone => Profile is null ? TimeZoneInfo.Local : SafeZone(Profile.TimeZone);
 
     public void AttachDispatcher(DispatcherQueue dispatcher) => _dispatcher = dispatcher;
@@ -60,6 +72,7 @@ public sealed partial class AppState : ObservableObject, IRecipient<ScheduleChan
         Profile = await _profiles.GetProfileAsync();
         OnPropertyChanged(nameof(IsCoach));
         Stats = await _profiles.GetStatsAsync();
+        ServerCard = _profiles.CachedCard();
         Team = await _teams.GetMyTeamAsync();
         IsOffline = _supabase.IsOffline;
         _reminders.Load(Profile.Id);
@@ -69,6 +82,7 @@ public sealed partial class AppState : ObservableObject, IRecipient<ScheduleChan
     public async Task RefreshStatsAsync()
     {
         Stats = await _profiles.GetStatsAsync();
+        ServerCard = _profiles.CachedCard();
         IsOffline = _supabase.IsOffline;
     }
 

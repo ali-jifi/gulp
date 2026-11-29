@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using TimeQuest.App.Data;
 using TimeQuest.App.Services;
 using TimeQuest.Core.Models;
 using TimeQuest.Core.Rules;
@@ -16,7 +17,7 @@ public enum PlanChoice { Ai, Template, Blank }
 /// → breaks and reminders → device. With the questionnaire, finishing opens the AI proposal review.
 /// </summary>
 public sealed partial class OnboardingViewModel(
-    IProfileService profiles, ITemplateService templates, ITeamService teams, AppState state, LocalSettings settings, IAnalytics analytics)
+    IProfileService profiles, ITemplateService templates, ITeamService teams, ISocialService social, AppState state, LocalSettings settings, IAnalytics analytics)
     : ObservableObject
 {
     private const string You = "you", Plan = "plan", Breaks = "breaks", Device = "device";
@@ -188,8 +189,26 @@ public sealed partial class OnboardingViewModel(
         try
         {
             var role = IsCoach ? UserRole.Coach : UserRole.Athlete;
+            // The account role can only change through team-action (allowed while on no team and owning none).
+            if (role != state.Profile!.Role)
+            {
+                try
+                {
+                    await social.TeamActionAsync(new { action = "set_account_role", role = DbEnum.ToDb(role) });
+                }
+                catch (ApiException ex) when (ex.Status == 409)
+                {
+                    Error = "You can't switch between athlete and coach while you're on or own a team.";
+                    return;
+                }
+                catch (Exception ex) when (SocialErrors.IsUnavailable(ex))
+                {
+                    Error = "Changing your role isn't available on the server yet. Keep your current role for now and try again later.";
+                    return;
+                }
+            }
             // The profile (incl. the screen-time cap the AI must respect) is saved before generating.
-            var profile = await profiles.UpdateProfileAsync(state.Profile! with
+            var profile = await profiles.UpdateProfileAsync(state.Profile with
             {
                 DisplayName = DisplayName.Trim(),
                 Role = role,

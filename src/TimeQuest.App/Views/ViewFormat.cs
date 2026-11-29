@@ -1,5 +1,8 @@
+using Microsoft.UI.Xaml.Media;
+using TimeQuest.App.Controls;
 using TimeQuest.App.Services;
 using TimeQuest.App.ViewModels;
+using TimeQuest.Core.Models;
 
 namespace TimeQuest.App.Views;
 
@@ -13,4 +16,6 @@ public static class ViewFormat
     public static string TeamTitle(TeamInfo? team) => team?.Name ?? "Team";
     public static string AssignedTitle(GridRow? row) => row is null ? "" : $"{row.Name}'s assigned plan";
     public static bool Not(bool value) => !value;
+    public static Brush TierBrush(SeasonTier? tier) =>
+        tier is { } t ? new SolidColorBrush(PlayerCardView.TierColor(t)) : Themes.LunaTheme.Brush("LunaMutedTextBrush");
 }

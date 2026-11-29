@@ -59,16 +59,32 @@ public sealed class ProfileService(SupabaseProvider supabase, LocalCache cache, 
             ?? throw new OfflineException();
     }
 
+    /// <summary>
+    /// Writes only the user-editable columns: role and equipped_* are server-only (role changes go through
+    /// team-action set_account_role), so a role change in <paramref name="profile"/> is not sent.
+    /// </summary>
     public Task<Profile> UpdateProfileAsync(Profile profile) => WriteAsync(async () =>
     {
-        var res = await Client.From<ProfileRow>().Update(ProfileRow.From(profile), new QueryOptions { Returning = QueryOptions.ReturnType.Representation });
+        var row = ProfileRow.From(profile);
+        var res = await Client.From<ProfileRow>().Filter("id", Operator.Equals, profile.Id.ToString())
+            .Set(r => r.DisplayName, row.DisplayName).Set(r => r.Timezone, row.Timezone).Set(r => r.AvatarBase, row.AvatarBase)
+            .Set(r => r.BreakEveryMin, row.BreakEveryMin).Set(r => r.BreakLenMin, row.BreakLenMin)
+            .Set(r => r.DailyScreenCapMin, row.DailyScreenCapMin).Set(r => r.ReminderLeadMin, row.ReminderLeadMin)
+            .Update(new QueryOptions { Returning = QueryOptions.ReturnType.Representation });
         var updated = res.Model?.ToModel() ?? profile;
         Cache.Put($"profile:{updated.Id}", updated);
         return updated;
     });
 
     public Task<Stats> GetStatsAsync() =>
-        ReadAsync($"stats:{Uid}", async () => (await functions.GetAsync<MyStatsResponse>("my-stats")).Stats, Stats.Empty);
+        ReadAsync($"stats:{Uid}", async () =>
+        {
+            var res = await functions.GetAsync<MyStatsResponse>("my-stats");
+            if (res.Card is not null) Cache.Put($"card:{Uid}", res.Card);
+            return res.Stats;
+        }, Stats.Empty);
+
+    public PlayerCard? CachedCard() => Supabase.UserId is { } uid ? Cache.Get<PlayerCard>($"card:{uid}") : null;
 
     public async Task<IReadOnlyList<XpEvent>> GetXpHistoryAsync(int limit = 50)
     {

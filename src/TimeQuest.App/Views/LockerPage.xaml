@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TimeQuest.App.Views.LockerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TimeQuest.App.Views"
+    xmlns:c="using:TimeQuest.App.Controls"
+    xmlns:vm="using:TimeQuest.App.ViewModels">
+    <Grid>
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="Wide">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="1000" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="SeasonBox.(Grid.Row)" Value="0" />
+                        <Setter Target="SeasonBox.(Grid.Column)" Value="1" />
+                        <Setter Target="SecondColumn.Width" Value="*" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Narrow">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+    <ScrollViewer>
+        <StackPanel Spacing="12" MaxWidth="1100" HorizontalAlignment="Left">
+
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Locker" Style="{StaticResource LunaPageTitleTextStyle}" Margin="0" />
+                <ProgressRing Grid.Column="1" IsActive="{x:Bind Vm.IsBusy, Mode=OneWay}" Width="24" Height="24" />
+                <Button Grid.Column="2" Content="Refresh" Click="Refresh_Click" />
+            </Grid>
+            <StackPanel>
+                <InfoBar IsOpen="{x:Bind Vm.Error, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Error" Message="{x:Bind Vm.Error, Mode=OneWay}" />
+                <InfoBar IsOpen="{x:Bind Vm.Message, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Success" Message="{x:Bind Vm.Message, Mode=OneWay}" />
+                <InfoBar IsOpen="{x:Bind Vm.Note, Mode=OneWay, Converter={StaticResource NullToBool}}" Severity="Warning" Message="{x:Bind Vm.Note, Mode=OneWay}" IsClosable="False" />
+                <ItemsControl ItemsSource="{x:Bind Vm.Notices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <InfoBar IsOpen="True" Severity="Success" Title="Unlocked" Message="{x:Bind}" Margin="0,0,0,6" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Spacing="12" Visibility="{x:Bind Vm.HasData, Mode=OneWay}">
+                <Grid ColumnSpacing="16" RowSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition x:Name="SecondColumn" Width="0" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <c:GroupBox Header="Your card">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <c:AvatarView Size="96" Card="{x:Bind Vm.State.MyCard, Mode=OneWay}" VerticalAlignment="Top" />
+                            <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                                <c:PlayerCardView Card="{x:Bind Vm.State.MyCard, Mode=OneWay}" AvatarSize="0" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="20" Height="20" Fill="{ThemeResource LunaIconGoldBrush}" Stroke="{ThemeResource LunaHotDarkBrush}" StrokeThickness="2" VerticalAlignment="Center" />
+                                    <TextBlock Text="{x:Bind Vm.CoinsText, Mode=OneWay}" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource LunaHeadingBrush}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource LunaCaptionTextStyle}"
+                                           Text="You earn 1 coin per 10 XP, plus coins from challenges, team goals, team challenges, achievements and seasons." />
+                            </StackPanel>
+                        </Grid>
+                    </c:GroupBox>
+
+                    <c:GroupBox x:Name="SeasonBox" Grid.Row="1" Header="Season">
+                        <StackPanel Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Background="{x:Bind local:ViewFormat.TierBrush(Vm.Tier), Mode=OneWay}" CornerRadius="10" Padding="12,2,12,3" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Vm.TierText, Mode=OneWay}" FontWeight="Bold" FontSize="14" Foreground="White" />
+                                </Border>
+                                <TextBlock Text="{x:Bind Vm.EndsText, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{x:Bind Vm.QualifyingText, Mode=OneWay}" TextWrapping="Wrap" />
+                            <ProgressBar Value="{x:Bind Vm.SeasonPercent, Mode=OneWay}" Maximum="100" MinHeight="14" />
+                            <TextBlock Text="{x:Bind Vm.NextTierText, Mode=OneWay}" Style="{StaticResource LunaMutedTextStyle}" />
+                            <TextBlock Text="Past seasons" Style="{StaticResource LunaSectionTitleTextStyle}" />
+                            <TextBlock Text="No finished seasons yet." Style="{StaticResource LunaCaptionTextStyle}" Visibility="{x:Bind Vm.NoPastSeasons, Mode=OneWay}" />
+                            <ItemsControl ItemsSource="{x:Bind Vm.PastSeasons}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Text="{x:Bind}" TextWrapping="Wrap" Margin="0,1" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </c:GroupBox>
+                </Grid>
+
+                <!-- Cosmetics by slot: XP property-sheet tabs over one panel -->
+                <StackPanel>
+                    <ScrollViewer Canvas.ZIndex="1" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Orientation="Horizontal" Padding="4,0,0,0">
+                            <RadioButton Style="{StaticResource LunaTabStyle}" GroupName="Slots" Content="Frames" Tag="frame" IsChecked="True" Checked="Slot_Checked" />
+                            <RadioButton Style="{StaticResource LunaTabStyle}" GroupName="Slots" Content="Banners" Tag="banner" Checked="Slot_Checked" />
+                            <RadioButton Style="{StaticResource LunaTabStyle}" GroupName="Slots" Content="Badges" Tag="badge" Checked="Slot_Checked" />
+                            <RadioButton Style="{StaticResource LunaTabStyle}" GroupName="Slots" Content="Titles" Tag="title" Checked="Slot_Checked" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Border Style="{StaticResource LunaCardStyle}" Padding="12,4">
+                        <ItemsControl ItemsSource="{x:Bind Vm.Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LockerItem">
+                                    <Grid ColumnSpacing="12" Padding="0,8" BorderBrush="{ThemeResource LunaGridLineLightBrush}" BorderThickness="0,0,0,1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="72" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Opacity="{x:Bind Opacity}" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <c:AvatarView Size="64" Card="{x:Bind Preview}" Visibility="{x:Bind IsVisual}" />
+                                            <c:TitleView Art="{x:Bind Art}" Visibility="{x:Bind IsTitle}" HorizontalAlignment="Center" MaxWidth="72" />
+                                        </Grid>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                            <TextBlock Text="{x:Bind Name}" FontWeight="Bold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{x:Bind Description}" Style="{StaticResource LunaMutedTextStyle}" />
+                                            <TextBlock Text="{x:Bind StatusText}" Foreground="{ThemeResource LunaBlueTextBrush}" TextWrapping="Wrap" FontSize="11" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4">
+                                            <Button Content="{x:Bind EquipText}" Tag="{x:Bind}" Click="Equip_Click" Visibility="{x:Bind ShowEquip}" IsEnabled="{x:Bind CanAct}"
+                                                    HorizontalAlignment="Stretch" />
+                                            <Button Content="{x:Bind BuyText}" Tag="{x:Bind}" Click="Buy_Click" Visibility="{x:Bind ShowBuy}" IsEnabled="{x:Bind CanBuy}"
+                                                    Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+
+                <c:GroupBox Header="Achievements">
+                    <ItemsControl ItemsSource="{x:Bind Vm.Achievements}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AchievementItem">
+                                <StackPanel Spacing="3" Padding="0,6" Opacity="{x:Bind Opacity}">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind Name}" FontWeight="Bold" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind ProgressText}" Style="{StaticResource LunaCaptionTextStyle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock Text="{x:Bind Description}" Style="{StaticResource LunaMutedTextStyle}" />
+                                    <ProgressBar Value="{x:Bind Percent}" Maximum="100" />
+                                    <TextBlock Text="{x:Bind RewardText}" Foreground="{ThemeResource LunaXpBrush}" FontSize="11" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </c:GroupBox>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+    </Grid>
+</Page>

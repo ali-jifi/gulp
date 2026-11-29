@@ -96,6 +96,7 @@ public partial class App : Application
         s.AddSingleton<ITemplateService, TemplateService>();
         s.AddSingleton<IAiScheduleService, AiScheduleService>();
         s.AddSingleton<ITrackingService, TrackingService>();
+        s.AddSingleton<ISocialService, SocialService>();
         s.AddSingleton<IAnalytics, PostHogAnalytics>();
         s.AddSingleton<ReminderService>();
         s.AddSingleton<RealtimeSync>();
@@ -107,6 +108,7 @@ public partial class App : Application
         s.AddTransient<QuestDetailViewModel>();
         s.AddTransient<ProfileViewModel>();
         s.AddTransient<TeamViewModel>();
+        s.AddTransient<LockerViewModel>();
         s.AddTransient<TemplatesViewModel>();
         s.AddTransient<ProposalViewModel>();
         s.AddTransient<ReviewViewModel>();

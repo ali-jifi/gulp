@@ -39,10 +39,12 @@ supabase/                    Postgres, RLS, seed templates, Edge Functions (back
   - They're rebuilt on launch, after any edit, and on Realtime events (for example, when a coach changes the plan).
   - While the app is open, reminders also show as an in-app banner.
 - **Auth:** Supabase email/password, or Discord OAuth through the system browser with a loopback redirect (PKCE). The session is stored encrypted with DPAPI.
+- **Team:** XP-style tabs for Overview (weekly team goal, announcements with live Realtime banners and toasts, weekly team challenge), Completion grid (owner and assistants), Leaderboards (XP, completion and category boards plus last week's podium), Challenges (head-to-head: send, accept or decline, live scores, history) and Roster (captain/assistant roles, remove, new invite code, leave). Results from settled weeks show as notices.
+- **Locker:** coin balance, an equipped preview, frames, banners, badges and titles to buy or equip (locked items say how to unlock them), achievements with progress, and the monthly season tier. Cosmetics are drawn in code from each item's art spec; a player card (avatar, name, title, season tier, team role) appears on leaderboards, the roster, the task pane and the profile.
 - **Offline:** a SQLite cache (Microsoft.Data.Sqlite) keeps the week view and reminders working without a connection. AI, review and tracking features need the network and are disabled with a note while offline.
 - **Background:** a system tray icon (H.NotifyIcon) and optional launch at startup.
 - **Analytics:** pilot metrics go to PostHog when a key is configured; otherwise nothing is sent.
-- **TimeQuest.Core:** a dependency-free library of models and rules: leveling, XP preview, streaks, completion window, quest generation, break and reminder scheduling, schedule validation, questionnaire validation, prompt timing, sleep times and proposal matching. It is unit tested with xUnit and reusable by a future mobile client.
+- **TimeQuest.Core:** a dependency-free library of models and rules: leveling, XP preview, streaks, seasons, coins, team permissions and social validation, completion window, quest generation, break and reminder scheduling, schedule validation, questionnaire validation, prompt timing, sleep times and proposal matching. It is unit tested with xUnit and reusable by a future mobile client.
 
 ## Backend (`supabase/`)
 

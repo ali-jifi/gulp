@@ -10,17 +10,10 @@ namespace TimeQuest.App.ViewModels;
 
 public sealed record XpHistoryItem(string When, string What, string Amount);
 
-public sealed record CosmeticItem(CosmeticSlot Slot, bool Unlocked)
-{
-    public string Text => $"{Slot} - {(Unlocked ? "unlocked" : $"unlocks at level {Leveling.UnlockLevel(Slot)}")}";
-    public double Opacity => Unlocked ? 1 : 0.45;
-}
-
 public sealed partial class ProfileViewModel(IProfileService profiles, AppState state, LocalSettings settings, ReminderService reminders) : ObservableObject
 {
     public AppState State => state;
     public ObservableCollection<XpHistoryItem> History { get; } = [];
-    public ObservableCollection<CosmeticItem> Cosmetics { get; } = [];
 
     [ObservableProperty] public partial string DisplayName { get; set; } = "";
     [ObservableProperty] public partial int AvatarBase { get; set; } = 1;
@@ -101,8 +94,6 @@ public sealed partial class ProfileViewModel(IProfileService profiles, AppState 
         }
         var progress = state.Progress;
         LevelSummary = $"Level {progress.Level} · {state.Stats.TotalXp} XP total · {progress.XpToNextLevel} XP to level {progress.Level + 1} · {state.Stats.WeeklyXp} XP this week";
-        Cosmetics.Clear();
-        foreach (var slot in Enum.GetValues<CosmeticSlot>()) Cosmetics.Add(new CosmeticItem(slot, Leveling.IsUnlocked(slot, progress.Level)));
     }
 
     [RelayCommand]

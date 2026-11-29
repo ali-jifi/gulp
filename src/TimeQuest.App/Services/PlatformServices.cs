@@ -2,6 +2,8 @@ using System.Net.Http.Json;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Win32;
 using Supabase.Realtime.PostgresChanges;
+using TimeQuest.App.Data;
+using TimeQuest.App.ViewModels;
 using TimeQuest.Core.Models;
 using static Supabase.Realtime.PostgresChanges.PostgresChangesOptions;
 
@@ -84,10 +86,18 @@ public static class StartupRegistration
     }
 }
 
-/// <summary>Subscribes to the user's schedule_blocks and quest_instances changes (supabase/README.md "Realtime").</summary>
-public sealed class RealtimeSync(SupabaseProvider supabase)
+/// <summary>Sent for an announcement posted to the user's team (Realtime insert). Mine = posted by this user.</summary>
+public sealed record AnnouncementPostedMessage(Guid TeamId, string AuthorName, string Body, bool Mine);
+
+/// <summary>
+/// Subscribes to the user's schedule_blocks and quest_instances changes (supabase/README.md "Realtime"), and to
+/// announcements of the user's team (toast + in-app banner for posts by others).
+/// </summary>
+public sealed class RealtimeSync(SupabaseProvider supabase, AppState state, ISocialService social, LocalSettings settings)
 {
     private readonly List<Supabase.Realtime.RealtimeChannel> _channels = [];
+    private Supabase.Realtime.RealtimeChannel? _teamChannel;
+    private Guid? _teamId;
 
     public async Task StartAsync()
     {
@@ -105,12 +115,46 @@ public sealed class RealtimeSync(SupabaseProvider supabase)
         {
             Log.Error("Realtime subscribe failed", ex);
         }
+        await SyncTeamAsync(state.Team?.Id);
+    }
+
+    /// <summary>Follows the user's team: call after joining, creating or leaving one.</summary>
+    public async Task SyncTeamAsync(Guid? teamId)
+    {
+        if (teamId == _teamId && (_teamChannel is not null || teamId is null)) return;
+        try
+        {
+            _teamChannel?.Unsubscribe();
+            _teamChannel = null;
+            _teamId = teamId;
+            if (teamId is not { } id || _channels.Count == 0) return;
+            var uid = supabase.RequireUser();
+            var channel = supabase.Client.Realtime.Channel($"announcements:{id}");
+            channel.OnPostgresChange((_, change) =>
+            {
+                var row = change.Model<AnnouncementRow>();
+                if (row is null) return;
+                var mine = row.AuthorId == uid;
+                var author = social.FindCachedPlayer(row.AuthorId)?.DisplayName ?? "A teammate";
+                if (!mine && settings.NotificationsEnabled) ReminderService.ShowAnnouncement(author, row.Body);
+                WeakReferenceMessenger.Default.Send(new AnnouncementPostedMessage(row.TeamId, author, row.Body, mine));
+            }, ListenType.Inserts, new PostgresChangesFilter { Schema = "public", Table = "announcements", Filter = $"team_id=eq.{id}" });
+            await channel.Subscribe();
+            _teamChannel = channel;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Realtime announcements subscribe failed", ex);
+        }
     }
 
     public void Stop()
     {
         try
         {
+            _teamChannel?.Unsubscribe();
+            _teamChannel = null;
+            _teamId = null;
             foreach (var c in _channels) c.Unsubscribe();
             _channels.Clear();
             supabase.Client.Realtime.Disconnect();

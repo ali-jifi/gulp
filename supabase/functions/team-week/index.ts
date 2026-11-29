@@ -1,7 +1,8 @@
-import { getCaller, getCoachedTeam, getTeamMembers } from "../_shared/auth.ts";
+import { getCaller, getManagedTeam } from "../_shared/auth.ts";
+import { Players } from "../_shared/cosmetics.ts";
 import { localDate, weekDates, weekStart } from "../_shared/dates.ts";
 import { HttpError, json, serve } from "../_shared/http.ts";
-import { loadPlayerStats, type PlayerStats, rankLeaderboard } from "../_shared/stats.ts";
+import { type PlayerStats, rankLeaderboard } from "../_shared/stats.ts";
 
 function pct(completed: number, total: number): number | null {
   return total === 0 ? null : Math.round((completed / total) * 100);
@@ -9,14 +10,19 @@ function pct(completed: number, total: number): number | null {
 
 serve("GET", async (req) => {
   const caller = await getCaller(req);
-  const team = await getCoachedTeam(caller.id);
-  if (!team) throw new HttpError(403, "forbidden", "Only a team's coach can view the team week");
+  const ctx = await getManagedTeam(caller.id);
+  if (!ctx) throw new HttpError(403, "forbidden", "Only a team's coach or assistants can view the team week");
+  const { team, members } = ctx;
 
   // Grid columns are the coach's local Mon..Sun; each athlete's quests are bucketed by their own local date.
-  const dates = weekDates(weekStart(localDate(new Date(), caller.timezone)));
-  const members = await getTeamMembers(team.id);
-  const loaded = await Promise.all(members.map((m) => loadPlayerStats(m)));
+  const players = new Players();
+  players.addTeam(ctx);
+  const dates = weekDates(weekStart(localDate(players.now, ctx.owner.timezone)));
+  const ids = members.map((m) => m.id);
+  await players.syncItems(ids);
+  const loaded = await Promise.all(ids.map((id) => players.statsOf(id)));
   const stats = new Map<string, PlayerStats>(members.map((m, i) => [m.id, loaded[i]]));
+  const cards = await players.cards(ids);
 
   const athletes = members.map((m, i) => {
     const byDate = new Map(loaded[i].days.map((d) => [d.local_date, d]));
@@ -44,14 +50,15 @@ serve("GET", async (req) => {
       week_completed: completed,
       week_completion_pct: pct(completed, total),
       days,
+      card: cards.get(m.id)!,
     };
   }).sort((a, b) => a.display_name.localeCompare(b.display_name));
 
   return json({
-    team: { id: team.id, name: team.name, invite_code: team.invite_code },
+    team: { id: team.id, name: team.name, invite_code: ctx.role === "owner" ? team.invite_code : null },
     week_start: dates[0],
     dates,
     athletes,
-    leaderboard: rankLeaderboard(members, stats),
+    leaderboard: rankLeaderboard(members, stats).map((e) => ({ ...e, card: cards.get(e.user_id)! })),
   });
 });
