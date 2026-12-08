@@ -93,3 +93,5 @@ The server, in `supabase/functions/_shared/xp.ts`, is authoritative. `TimeQuest.
 The app can also read its config from `%LOCALAPPDATA%\TimeQuest\appsettings.local.json`, or from the `TIMEQUEST_Supabase__Url` and `TIMEQUEST_Supabase__AnonKey` environment variables. It writes a log to `%LOCALAPPDATA%\TimeQuest\timequest.log`.
 
 The default build is unpackaged. To build an MSIX package, add `-p:WindowsPackageType=MSIX -p:WindowsAppSDKSelfContained=false`.
+
+ALL RIGHTS RESERVED
